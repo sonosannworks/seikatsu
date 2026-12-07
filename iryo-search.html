@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="宮崎県の小林市・えびの市・高原町の病院・診療所・歯科を、診療科・市町村・名前で探せる検索ページです。">
+<title>西諸地区の医療機関検索（小林市・えびの市・高原町）</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700&display=swap">
+<style>
+/* レイアウト：スマホ1カラム。上に検索条件、下に事業所カード。昼間でも見やすい明るいライトモード固定、アクセントは爽やかなエメラルドグリーン */
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --ink: #1e293b;
+  --muted: #64748b;
+  --line: #e2e8f0;
+  --chip-bg: #f1f5f9;
+  --accent: #059669;        /* 選択中ボタン・主ボタンの塗り */
+  --accent-text: #047857;   /* 白背景に載せる緑の文字（読みやすさ優先で一段濃く） */
+  --accent-soft: #d1fae5;
+  --accent-soft-ink: #065f46;
+  --accent-ink: #ffffff;
+  --tag: #92400e;
+  --tag-soft: #fef3c7;
+  --focus: #10b981;
+  --shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 2px 8px rgba(15, 23, 42, .05);
+  --font-display: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Yu Gothic", sans-serif;
+  --font-body: "Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 17px; line-height: 1.65;
+}
+.wrap {
+  max-width: 1080px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 24px 48px;
+  display: flex; flex-direction: column; gap: 24px;
+}
+header { display: flex; flex-direction: column; gap: 8px; }
+.eyebrow { font-size: 14px; letter-spacing: .08em; color: var(--accent-text); font-weight: 700; }
+.nb { display: inline-block; }
+h1 {
+  font-family: var(--font-display); font-size: clamp(26px, 7.2vw, 36px); line-height: 1.3;
+  margin: 0; text-wrap: balance;
+}
+.lead { margin: 0; color: var(--muted); font-size: 15px; }
+
+/* スマホは縦に1列、広い画面では左に条件・右に結果 */
+.layout { display: flex; flex-direction: column; gap: 24px; }
+.results { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+
+.panel {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow);
+  padding: 18px 16px; display: flex; flex-direction: column; gap: 20px;
+}
+.label { font-size: 15px; font-weight: 700; color: var(--ink); letter-spacing: .04em; }
+.field { display: flex; flex-direction: column; gap: 10px; }
+
+.chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.chips.areas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.chip {
+  font: inherit; font-size: clamp(14px, 3.8vw, 16px); font-weight: 500; cursor: pointer; text-align: left;
+  display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px;
+  min-height: 64px; padding: 10px 11px; border-radius: 12px;
+  border: 1.5px solid var(--line); background: var(--chip-bg); color: var(--ink);
+  line-height: 1.35;
+}
+.chip .name { min-width: 0; overflow-wrap: anywhere; }
+.chip .n {
+  font-size: 14px; font-weight: 700; color: var(--accent-soft-ink);
+  background: var(--accent-soft); border-radius: 999px; padding: 1px 10px;
+  font-variant-numeric: tabular-nums;
+}
+.chip[aria-pressed="true"] { background: var(--accent-text); border-color: var(--accent-text); color: var(--accent-ink); font-weight: 700; }
+.chip[aria-pressed="true"] .n { background: var(--accent-ink); color: var(--accent-text); }
+.chip:focus-visible, .btn:focus-visible, input:focus-visible, a:focus-visible, .more:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+.search { position: relative; }
+.search input {
+  width: 100%; font: inherit; font-size: 17px; color: var(--ink);
+  min-height: 56px; padding: 12px 14px 12px 46px; border-radius: 12px;
+  border: 1.5px solid var(--line); background: var(--surface);
+}
+.search svg { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); width: 22px; height: 22px; fill: var(--muted); }
+
+.result-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.result-head h2 { font-family: var(--font-display); font-size: 21px; line-height: 1.4; margin: 0; text-wrap: balance; }
+.count { font-size: 15px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.count b { color: var(--ink); font-size: 26px; }
+
+.list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow);
+  padding: 18px 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0;
+}
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag { font-size: 13px; font-weight: 700; padding: 4px 10px; border-radius: 8px; background: var(--accent-soft); color: var(--accent-soft-ink); }
+.tag.area { background: var(--tag-soft); color: var(--tag); }
+.card h3 { margin: 0; font-size: 20px; line-height: 1.4; overflow-wrap: anywhere; }
+.corp { margin: 0; font-size: 14px; color: var(--muted); }
+.meta { margin: 0; font-size: 16px; display: grid; grid-template-columns: 4em minmax(0, 1fr); gap: 4px 10px; }
+.meta dt { color: var(--muted); font-size: 14px; padding-top: 2px; }
+.meta dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.tel-num { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 19px; letter-spacing: .03em; user-select: all; }
+
+.actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 6px; }
+.btn {
+  font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; text-decoration: none;
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  min-height: 52px; padding: 8px; border-radius: 12px;
+  border: 2px solid var(--accent); color: var(--accent-text); background: var(--surface);
+}
+.btn.primary { background: var(--accent-text); border-color: var(--accent-text); color: var(--accent-ink); }
+.btn.copied { border-color: var(--muted); color: var(--muted); }
+
+.empty { text-align: center; color: var(--muted); padding: 36px 16px; background: var(--surface); border: 1.5px dashed var(--line); border-radius: 16px; margin: 0; }
+.more { font: inherit; font-size: 17px; font-weight: 700; cursor: pointer; min-height: 56px; padding: 12px; border-radius: 12px; border: 1.5px solid var(--accent); background: var(--surface); color: var(--accent-text); }
+
+footer { font-size: 14px; color: var(--muted); display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--line); padding-top: 18px; }
+footer a { color: var(--accent-text); font-weight: 700; }
+footer .credit { padding-top: 8px; border-top: 1px dashed var(--line); }
+.maker { display: flex; flex-direction: column; gap: 8px; padding-top: 14px; border-top: 1px solid var(--line); }
+.maker-label { font-size: 13px; font-weight: 700; color: var(--muted); letter-spacing: .04em; }
+.town-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.town-link { padding: 12px 14px; }
+
+/* タブレット以上 */
+@media (min-width: 640px) {
+  .chips { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .chips.areas { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .actions { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .panel, .card { padding: 22px; }
+}
+/* パソコン：条件を左に固定、結果を右に2列 */
+/* パソコン：左に絞り込みのリスト、右に事業所を1行ずつ並べる一覧表示 */
+@media (min-width: 960px) {
+  body { font-size: 15px; }
+  .wrap { max-width: 1320px; gap: 20px; padding-block: 28px 56px; }
+  h1 { font-size: 30px; }
+  .lead { font-size: 14px; }
+  .layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); align-items: start; gap: 28px; }
+
+  /* 絞り込み：縦に並ぶ項目リスト */
+  .panel { position: sticky; top: 16px; padding: 18px 14px; gap: 18px; max-height: calc(100vh - 32px); overflow: auto; }
+  .label { font-size: 13px; color: var(--muted); padding-inline: 6px; }
+  .field { gap: 6px; }
+  .chips, .chips.areas { display: flex; flex-direction: column; gap: 2px; }
+  .chip {
+    flex-direction: row; justify-content: space-between; align-items: center;
+    min-height: 40px; padding: 6px 10px; border-radius: 8px; font-size: 15px;
+    background: transparent; border: none; box-shadow: none;
+  }
+  .chip:not([aria-pressed="true"]):hover { background: var(--chip-bg); }
+  .chip .n { background: transparent; color: var(--muted); font-size: 13px; padding: 0; }
+  .chip[aria-pressed="true"] .n { background: transparent; color: var(--accent-ink); }
+  .search input { min-height: 44px; font-size: 15px; padding-left: 40px; }
+  .search svg { width: 18px; height: 18px; left: 13px; }
+
+  /* 結果：表のように1行ずつ */
+  .results { gap: 12px; }
+  .result-head h2 { font-size: 20px; }
+  .count b { font-size: 22px; }
+  .list {
+    display: flex; flex-direction: column; gap: 0;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); overflow: hidden;
+  }
+  .card {
+    display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1.5fr) 132px;
+    column-gap: 24px; row-gap: 4px; align-items: start;
+    padding: 16px 20px; border: none; border-radius: 0; box-shadow: none;
+    border-top: 1px solid var(--line);
+  }
+  .card:first-child { border-top: none; }
+  .card:hover { background: #fbfdfc; }
+  .card > .tags { grid-column: 1; grid-row: 1; }
+  .card > h3 { grid-column: 1; grid-row: 2; font-size: 17px; }
+  .card > .corp { grid-column: 1; grid-row: 3; font-size: 13px; }
+  .card > .meta { grid-column: 2; grid-row: 1 / span 3; font-size: 14px; grid-template-columns: 3.5em minmax(0, 1fr); gap: 2px 10px; align-self: center; }
+  .card > .meta dt { font-size: 12px; padding-top: 2px; }
+  .card .tel-num { font-size: 16px; }
+  .card > .actions { grid-column: 3; grid-row: 1 / span 3; display: flex; flex-direction: column; gap: 6px; margin: 0; align-self: center; }
+  .tag { font-size: 12px; padding: 2px 8px; }
+  .btn { min-height: 36px; font-size: 14px; padding: 4px 8px; border-width: 1.5px; border-radius: 8px; }
+  .more { min-height: 48px; font-size: 15px; }
+
+  /* 紹介セクション・フッター */
+  .share-section { grid-template-columns: 180px minmax(0, 1fr); }
+  .share-section .qr-box { width: 180px; }
+  .share-actions.inline { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+/* マウス操作のパソコンでは「電話する」を隠し、番号表示とコピーを使う */
+@media (min-width: 960px) and (hover: hover) and (pointer: fine) {
+  .card .btn.primary[href^="tel:"] { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) { .btn, .chip, .more { transition: background-color .15s, color .15s; } }
+
+/* 上部バー（メニュー・QR） */
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.topbar .eyebrow { white-space: nowrap; }
+.topbar-actions { display: flex; gap: 6px; flex: none; }
+@media (max-width: 374px) { .topbar .eyebrow { white-space: normal; font-size: 12px; } .icon-btn { padding: 8px 9px; font-size: 13px; } }
+.icon-btn {
+  font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; white-space: nowrap;
+  display: inline-flex; align-items: center; gap: 4px;
+  min-height: 44px; padding: 8px 12px; border-radius: 999px;
+  border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); box-shadow: var(--shadow);
+}
+.icon-btn svg { width: 18px; height: 18px; fill: currentColor; flex: none; }
+.icon-btn.qr-btn { border-color: var(--accent-text); color: var(--accent-text); }
+.icon-btn:focus-visible, .sheet-link:focus-visible, .share-btn:focus-visible, .sheet-close:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* ダイアログ（メニュー・QR） */
+dialog.sheet {
+  border: none; padding: 0; border-radius: 20px; background: var(--surface); color: var(--ink);
+  width: min(440px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow: auto;
+  box-shadow: 0 10px 40px rgba(15, 23, 42, .25);
+}
+dialog.sheet::backdrop { background: rgba(15, 23, 42, .45); }
+.sheet-inner { padding: 22px 20px 24px; display: flex; flex-direction: column; gap: 16px; }
+.sheet-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.sheet-head h2 { font-family: var(--font-display); font-size: 21px; margin: 0; }
+.sheet-close {
+  font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; min-height: 44px; padding: 6px 14px;
+  border-radius: 999px; border: 1.5px solid var(--line); background: var(--chip-bg); color: var(--ink);
+}
+.sheet-nav { display: flex; flex-direction: column; gap: 10px; }
+.sheet-link {
+  font: inherit; font-size: 17px; font-weight: 700; text-align: left; cursor: pointer; text-decoration: none;
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px; border-radius: 14px;
+  border: 1.5px solid var(--line); background: var(--surface); color: var(--ink);
+}
+.sheet-link small { font-size: 14px; font-weight: 400; color: var(--muted); }
+
+/* QRコード */
+.qr { display: block; width: 100%; height: auto; }
+.qr-box { width: min(260px, 70vw); margin: 0 auto; padding: 12px; background: #ffffff; border: 1.5px solid var(--line); border-radius: 16px; }
+.qr-note { margin: 0; text-align: center; font-size: 15px; color: var(--muted); }
+.url-box {
+  font-size: 14px; color: var(--ink); background: var(--chip-bg); border-radius: 10px; padding: 10px 12px;
+  overflow-wrap: anywhere; user-select: all; font-variant-numeric: tabular-nums;
+}
+.share-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.share-btn {
+  font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; text-decoration: none; text-align: center;
+  display: flex; align-items: center; justify-content: center; min-height: 52px; padding: 8px; border-radius: 12px;
+  border: 2px solid var(--accent-text); background: var(--surface); color: var(--accent-text);
+}
+.share-btn.primary { background: var(--accent-text); color: var(--accent-ink); }
+
+/* ページ下の紹介セクション */
+.share-section {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow);
+  padding: 20px 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: center;
+}
+.share-section h2 { font-family: var(--font-display); font-size: 21px; margin: 0; }
+.share-section p { margin: 0; color: var(--muted); font-size: 15px; }
+.share-section .qr-box { width: min(200px, 60vw); }
+.share-text { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+@media (min-width: 640px) {
+  .share-section { grid-template-columns: 200px minmax(0, 1fr); padding: 24px; }
+  .share-section .qr-box { width: 200px; margin: 0; }
+  .share-actions.inline { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media print { .topbar-actions, dialog { display: none !important; } }
+<style>
+/* ===== 医療機関検索ページだけで使う部品 ===== */
+.chips.deps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.chips.deps .chip { min-height: 52px; }
+.chips.cities { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tag.kind-病院 { background: #e0f2fe; color: #075985; }
+.tag.kind-歯科診療所 { background: #fce7f3; color: #9d174d; }
+.deps-line { font-size: 15px; }
+.tel-none { font-size: 15px; color: var(--muted); }
+.tel-none a { color: var(--accent-text); font-weight: 700; }
+
+/* 診療時間 */
+.hours { display: flex; flex-direction: column; gap: 6px; }
+.hours-for { font-size: 13px; font-weight: 700; color: var(--accent-soft-ink); }
+.hrow { display: grid; grid-template-columns: 5.4em minmax(0, 1fr); gap: 0 8px; font-variant-numeric: tabular-nums; }
+.hrow .dy { font-weight: 700; white-space: nowrap; }
+.hrow .tm { overflow-wrap: anywhere; }
+.hrow .nw { white-space: nowrap; }
+.uketsuke { font-size: 13px; color: var(--muted); }
+.uketsuke .hrow { grid-template-columns: 5.4em minmax(0, 1fr); }
+.uketsuke { display: flex; flex-direction: column; gap: 0; }
+details.more-hours { font-size: 15px; }
+details.more-hours summary {
+  cursor: pointer; color: var(--accent-text); font-weight: 700; min-height: 40px; display: flex; align-items: center;
+}
+details.more-hours summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
+details.more-hours .hours { padding: 6px 0 4px; border-top: 1px dashed var(--line); margin-top: 4px; gap: 12px; }
+.closed-note { white-space: pre-line; font-size: 14px; color: var(--muted); }
+
+/* 在宅医療の案内 */
+.zaitaku {
+  display: flex; align-items: center; gap: 14px; text-decoration: none; color: var(--ink);
+  background: var(--tag-soft); border: 1.5px solid #fcd34d; border-radius: 16px; padding: 16px;
+}
+.zaitaku svg { width: 34px; height: 34px; flex: none; fill: var(--tag); }
+.zaitaku b { display: block; font-size: 17px; }
+.zaitaku span { font-size: 14px; color: #78350f; }
+.zaitaku .go { margin-left: auto; font-weight: 700; color: var(--tag); white-space: nowrap; font-size: 15px; }
+.zaitaku:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+.caution { font-weight: 700; color: var(--ink); }
+
+@media (min-width: 640px) {
+  .chips.deps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .chips.cities { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (min-width: 960px) {
+  .chips.deps, .chips.cities { display: flex; flex-direction: column; gap: 2px; }
+  .chips.deps .chip { min-height: 36px; }
+  .card > .meta { align-self: start; }
+  .hrow, .uketsuke .hrow { grid-template-columns: 4.8em minmax(0, 1fr); }
+  details.more-hours { font-size: 14px; }
+  .deps-line { font-size: 14px; }
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header id="top">
+    <div class="topbar">
+      <span class="eyebrow">宮崎県 西諸地区</span>
+      <div class="topbar-actions">
+        <a class="icon-btn" href="index.html">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 12h3v8h6v-6h2v6h6v-8h3L12 3Z"/></svg>トップ
+        </a>
+        <button type="button" class="icon-btn" data-open="menu-dialog" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v2H3V6Zm0 5h18v2H3v-2Zm0 5h18v2H3v-2Z"/></svg>メニュー
+        </button>
+      </div>
+    </div>
+    <h1><span class="nb">西諸地区の</span><span class="nb">医療機関検索</span></h1>
+    <p class="lead">小林市・えびの市・高原町の病院・診療所・歯科を、診療科や市町村、名前から探せます。</p>
+  </header>
+
+  <div class="layout">
+  <section class="panel" aria-label="検索条件">
+    <div class="field">
+      <span class="label" id="lbl-dep">診療科</span>
+      <div class="chips deps" id="deps" role="group" aria-labelledby="lbl-dep"></div>
+    </div>
+    <div class="field">
+      <span class="label" id="lbl-city">市町村</span>
+      <div class="chips cities" id="cities" role="group" aria-labelledby="lbl-city"></div>
+    </div>
+    <div class="field">
+      <label class="label" for="q">名前・住所</label>
+      <div class="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2a8 8 0 0 1 6.32 12.9l5.39 5.4-1.41 1.4-5.4-5.39A8 8 0 1 1 10 2Zm0 2a6 6 0 1 0 0 12 6 6 0 0 0 0-12Z"/></svg>
+        <input id="q" type="search" placeholder="例：市立病院、こばやし、細野" autocomplete="off">
+      </div>
+    </div>
+  </section>
+
+  <div class="results">
+  <section aria-live="polite">
+    <div class="result-head">
+      <h2 id="result-title">すべての医療機関</h2>
+      <span class="count"><b id="count">0</b> 件</span>
+    </div>
+  </section>
+
+  <div class="list" id="list"></div>
+  <button class="more" id="more" type="button" hidden>もっと見る</button>
+
+  <a class="zaitaku" id="zaitaku" href="https://net-yui.jp/zaitaku" target="_blank" rel="noopener">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 12h3v8h14v-8h3L12 3Zm1 14h-2v-3H8v-2h3V9h2v3h3v2h-3v3Z"/></svg>
+    <span><b>訪問診療など在宅医療を探す</b><span>家に来てくれるお医者さん・在宅医療の情報は「まるごとにしもろ」で探せます</span></span>
+    <span class="go">開く</span>
+  </a>
+  </div>
+  </div>
+
+  <section class="share-section" id="share" aria-labelledby="share-title">
+    <div class="share-text">
+      <h2 id="share-title">このページを紹介する</h2>
+      <p>利用者さん・ご家族への案内にお使いください。</p>
+      <div class="share-actions inline">
+        <button type="button" class="share-btn primary" data-share>LINEなどで送る</button>
+        <button type="button" class="share-btn" data-copy-url>URLをコピー</button>
+      </div>
+    </div>
+  </section>
+
+  <footer id="about">
+    <span id="source"></span>
+    <span class="caution">受診前に必ず医療機関へご確認ください。</span>
+    <span>診療時間・休診日・診療科は変わっていることがあります。とくに休日・夜間や、担当医が決まっている診療科は、事前に電話で確かめてから受診してください。</span>
+    <span id="tel-source"></span>
+    <a href="https://www.iryou.teikyouseido.mhlw.go.jp/" target="_blank" rel="noopener">医療情報ネット（ナビイ）で詳しく調べる</a>
+    <span>このページは、国の公開データをもとに個人が作成したものです。市町や国の公式ページではありません。</span>
+    <span class="credit">制作：<a href="https://sonosann-webai.net/" target="_blank" rel="noopener">sonosann Web&amp;AIサポート</a></span>
+  </footer>
+</div>
+
+<dialog class="sheet" id="menu-dialog" aria-labelledby="menu-dialog-title">
+  <div class="sheet-inner">
+    <div class="sheet-head">
+      <h2 id="menu-dialog-title">メニュー</h2>
+      <button type="button" class="sheet-close" data-close>閉じる</button>
+    </div>
+    <nav class="sheet-nav" aria-label="ページ内メニュー">
+      <a class="sheet-link" href="#top" data-close>医療機関を探す<small>診療科・市町村・名前で検索</small></a>
+      <a class="sheet-link" href="https://net-yui.jp/zaitaku" target="_blank" rel="noopener">訪問診療・在宅医療を探す<small>まるごとにしもろ（外部サイト）</small></a>
+      <a class="sheet-link" href="#share" data-close>このページを紹介する<small>LINEで送る・URLコピー</small></a>
+      <a class="sheet-link" href="#about" data-close>このページについて<small>情報の出典と注意事項</small></a>
+      <a class="sheet-link" href="index.html">サポートナビのトップへ<small>暮らしの支え・介護・通いの場</small></a>
+    </nav>
+    <div class="maker">
+      <span class="maker-label">このページを作った人</span>
+      <a class="sheet-link" href="https://sonosann-webai.net/" target="_blank" rel="noopener">sonosann Web&amp;AIサポート<small>看護師・ケアマネ経験を活かした、介護事業所のHP制作・DX支援</small></a>
+    </div>
+  </div>
+</dialog>
+
+<script>
+// データは scripts/build_iryo.py が書き換えます（手で編集しないでください）
+const DATA = /*IRYO_DATA_START*/{"source":"厚生労働省 医療情報ネット","asOf":"2026年6月1日時点","telSource":"九州厚生局 コード内容別医療機関一覧表（令和8年11月1日現在）","items":[{"id":"4511450501880","kind":"病院","n":"園田病院","n_full":"医療法人けんゆう会園田病院","k":"イリョウホウジンケンユウカイソノダビョウイン","city":"小林市","a":"宮崎県小林市堤3005番地1","lat":31.9829,"lng":130.997333,"url":"http://www.sonoda-hospital.jp","deps":["内科","呼吸器内科","循環器内科","消化器内科","外科","脳神経外科","歯科","リハビリテーション科","放射線科"],"hours":[{"d":["内科","呼吸器内科","外科","脳神経外科","リハビリテーション科"],"t":[["月火水木金","9:00-12:00／14:00-17:00"]],"u":[["月火水木金","8:00-11:00／14:00-16:30"]]},{"d":["循環器内科"],"t":[["月水金","9:00-12:00／14:00-17:00"],["木","14:00-17:00"]],"u":[["月水金","8:00-11:00／14:00-16:30"],["木","14:00-16:30"]]},{"d":["消化器内科"],"t":[["月火水金","9:00-12:00／14:00-17:00"]],"u":[["月火水金","8:00-11:00／13:00-16:30"]]},{"d":["放射線科"],"t":[["木","9:00-12:00"]],"u":[["木","8:00-11:00"]]}],"closed":"毎週日曜、祝日","closedNote":"12月31日、1月1日、1月2日、1月3日、8月14日、8月15日","tel":"0984-22-2221"},{"id":"4511450501910","kind":"病院","n":"押川病院","n_full":"医療法人興生会 押川病院","k":"イリョウホウジンコウセイカイ オシカワビョウイン","city":"小林市","a":"宮崎県小林市野尻町東麓1082番地1","lat":31.96146,"lng":131.095235,"url":"https://oshikawahp.com/","deps":["内科","循環器内科","消化器内科","整形外科","小児科","リハビリテーション科","放射線科"],"hours":[{"d":["内科","消化器内科","小児科","リハビリテーション科","放射線科"],"t":[["月火水金","8:30-12:00／14:00-17:30"],["木土","8:30-12:00"]],"u":[["月火水金","8:00-11:30／13:30-17:00"],["木土","8:00-11:30"]]},{"d":["循環器内科"],"t":[["火","8:30-12:00／14:00-16:00"],["水","8:30-12:00／14:00-17:30"]],"u":[["火","8:00-11:30／13:30-15:30"],["水","8:00-11:30／13:30-17:00"]]},{"d":["整形外科"],"t":[["火","14:00-17:30"],["土","8:30-12:00"]],"u":[["火","13:30-17:00"],["土","8:00-11:30"]]}],"closed":"毎週日曜、祝日","closedNote":"8月13日 8月14日 12月31日 1月1日 1月2日 1月3日","tel":"0984-44-1005"},{"id":"4511450500160","kind":"病院","n":"内村病院","n_full":"医療法人浩然会内村病院","k":"イリョウホウジンコウゼンカイウチムラビョウイン","city":"小林市","a":"宮崎県小林市水流迫852番地1","lat":31.993732,"lng":130.993608,"url":"http://www.uchimura-hospital.jp/","deps":["精神科","心療内科"],"hours":[{"d":["精神科"],"t":[["月火水木金","8:30-12:00"],["土","9:00-12:00"]],"u":[["月火水木金","8:15-11:30"],["土","8:35-11:30"]]},{"d":["心療内科"],"t":[["土","9:00-12:00"]],"u":[["土","8:35-11:30"]]}],"closed":"毎週日曜、祝日","closedNote":"12月29日 12月30日 12月31日 1月1日 1月2日 1月3日","tel":"0984-23-2575"},{"id":"4511450500740","kind":"病院","n":"池田病院","n_full":"医療法人三和会池田病院","k":"イリョウホウジンサンワカイイケダビョウイン","city":"小林市","a":"宮崎県小林市真方27番地1","lat":31.99592,"lng":130.981492,"url":"http://ikedahp.net/#news-items","deps":["内科","消化器内科","外科","脳神経外科","脊椎脊髄外科","リハビリテーション科","麻酔科"],"hours":[{"d":["内科","消化器内科"],"t":[["月木金","9:00-12:00／13:00-16:00"],["火","9:00-12:00"]],"u":[["月木金","8:00-11:30／13:00-16:00"],["火","8:00-11:30"]]},{"d":["脳神経外科"],"t":[["月水木金","9:00-12:00／14:00-17:00"],["火土","9:00-12:00"]],"u":[["月水木金","8:00-11:30／13:00-16:30"],["火土","8:00-11:30"]]},{"d":["脊椎脊髄外科"],"t":[["月水金","9:00-12:00／13:00-17:00"],["火","9:00-12:00"]],"u":[["月水金","8:00-11:30／13:00-16:30"],["火","8:00-11:30"]]},{"d":["リハビリテーション科"],"t":[["月水木金","9:00-12:00／14:00-17:00"],["火","9:00-12:00"]],"u":[["月水木金","8:00-11:30／13:00-16:30"],["火土","8:00-11:30"]]},{"d":["麻酔科"],"t":[["月水木金","9:00-12:00／13:00-17:00"],["火","9:00-12:00"]],"u":[["月水木金","8:00-11:30／13:00-16:30"],["火","8:00-11:30"]]}],"closed":"毎週日曜、祝日","tel":"0984-23-3535"},{"id":"4511450500290","kind":"病院","n":"桑原記念病院","n_full":"医療法人相愛会桑原記念病院","k":"イリョウホウジンソウアイカイクワハラキネンビョウイン","city":"小林市","a":"宮崎県小林市細野167","lat":31.99489,"lng":130.97862,"url":"http://www.all-souai.or.jp","deps":["内科","呼吸器内科","循環器内科","心臓血管内科","消化器内科","胃腸内科","内視鏡内科","外科","肛門外科","大腸・肛門外科","整形外科","アレルギー科","リハビリテーション科"],"hours":[{"d":["内科","循環器内科","心臓血管内科","消化器内科","胃腸内科","内視鏡内科"],"t":[["月火水木金","8:30-12:30／14:00-17:30"],["土","8:30-12:30"]],"u":[["月火水木金","7:30-12:00／12:00-17:30"],["土","7:30-12:00"]]},{"d":["呼吸器内科"],"t":[["月火水木金土","8:30-12:30／14:00-17:30"]],"u":[["月火水木金","7:30-12:00／12:00-17:30"],["土","7:30-12:00"]]},{"d":["外科","肛門外科","大腸・肛門外科"],"t":[["月火木金","8:30-12:30／14:00-17:30"]],"u":[["月火木金","7:30-12:00／12:00-17:30"]]},{"d":["整形外科"],"t":[["水","8:30-12:30／14:00-17:30"]],"u":[["水","7:30-12:00／12:00-17:30"]]},{"d":["アレルギー科","リハビリテーション科"],"t":[["月火水木金土","8:30-12:30／14:00-17:30"]],"u":[["月火水木金土","6:00-12:00／12:00-17:30"]]}],"closed":"毎週日曜、祝日","closedNote":"8月13日 8月14日 8月15日 12月30日 12月31日 1月1日 1月2日 1月3日","tel":"0984-22-4138"},{"id":"4511450500870","kind":"病院","n":"整形外科前原病院","n_full":"医療法人東陽会整形外科前原病院","k":"イリョウホウジントウヨウカイセイケイゲカマエハラビョウイン","city":"小林市","a":"宮崎県小林市細野2033番地","lat":31.989538,"lng":130.979959,"url":"http://www.maeharahospital.jp/","deps":["内科","胃腸内科","整形外科","リウマチ科","リハビリテーション科","放射線科"],"hours":[{"d":["内科","胃腸内科"],"t":[["月木","8:30-12:00／14:00-17:30"]],"u":[["月木","8:00-11:30／14:00-17:00"]]},{"d":["整形外科"],"t":[["月火水木金","8:30-12:00／14:00-17:00"],["土","8:30-12:00"]],"u":[["月火水木金","8:00-11:30／14:00-17:00"],["土","8:00-11:30"]]},{"d":["リウマチ科","リハビリテーション科","放射線科"],"t":[["月火水木金","8:30-12:00／14:00-17:30"],["土","8:30-12:00"]],"u":[["月火水木金","8:00-11:30／14:00-17:00"],["土","8:00-11:30"]]}],"closed":"毎週日曜、祝日","closedNote":"12月30日 12月31日 1月1日 1月2日 1月3日 8月13日 8月14日 8月15日","tel":"0984-23-1711"},{"id":"4511450501620","kind":"病院","n":"野尻中央病院","n_full":"医療法人友愛会野尻中央病院","k":"イリョウホウジンユウアイカイノジリチュウオウビョウイン","city":"小林市","a":"宮崎県小林市野尻町大字東麓1176","lat":31.960518,"lng":131.09929,"url":"http://nojiri-ch.com","deps":["内科","循環器内科","消化器内科","腎臓内科","外科","整形外科","眼科","リウマチ科","リハビリテーション科","放射線科"],"hours":[{"d":["内科"],"t":[["月火水木金","8:30-12:30／13:30-17:30"],["土","8:30-12:30"]],"u":[["月火水木金","8:00-12:00／13:30-17:00"],["土","8:00-12:00"]]},{"d":["循環器内科"],"t":[["金","9:00-12:00／13:00-17:00"]],"u":[["金","8:30-11:30／12:30-16:30"]]},{"d":["消化器内科"],"t":[["火水金","8:30-12:30／13:30-17:30"],["木土","8:30-12:30"]],"u":[["火水金","8:30-12:00／13:30-17:00"],["木土","8:30-12:00"]]},{"d":["腎臓内科"],"t":[["月火水金","8:30-12:30／13:30-17:30"],["土","8:30-12:30"]],"u":[["月火水金","8:30-12:00／13:30-17:00"],["土","8:30-12:00"]]},{"d":["外科","放射線科"],"t":[["月火水木金","8:30-12:30／13:30-17:30"],["土","8:30-12:30"]],"u":[["月火水木金","8:30-12:00／13:30-17:00"],["土","8:30-12:00"]]},{"d":["整形外科"],"t":[["月火金","9:00-12:30／13:30-15:30"],["水","9:00-12:30／14:00-17:30"],["土","9:00-12:00"]],"u":[["月火金","9:00-12:00／13:30-15:00"],["水","9:00-12:00／14:00-17:00"],["土","9:00-11:30"]]},{"d":["眼科"],"t":[["水","9:00-12:00"]],"u":[["水","8:30-11:30"]]},{"d":["リウマチ科"],"t":[["月火金","9:00-12:30／13:30-15:30"],["水","9:00-12:30"]],"u":[["月火金","9:00-12:00／13:30-15:00"],["水","9:00-12:00"]]},{"d":["リハビリテーション科"],"t":[["月火木金","8:30-12:30／14:00-17:30"],["水","8:30-12:30／13:30-17:30"],["土","8:30-12:30"]],"u":[["月火木金","8:30-12:00／14:00-17:00"],["水","8:30-12:00／13:30-17:00"],["土","8:30-12:00"]]}],"closed":"毎週日曜、祝日","closedNote":"12月31日 1月1日 1月2日 1月3日","tel":"0984-44-1141"},{"id":"4511450501750","kind":"病院","n":"整形外科押領司病院","n_full":"医療法人友光会整形外科押領司病院","k":"イリョウホウジンユウコウカイセイケイゲカオウリョウジビョウイン","city":"小林市","a":"宮崎県小林市細野162番地1","lat":31.994334,"lng":130.979354,"url":"http://www.oryoji.or.jp/","deps":["内科","整形外科","リウマチ科","リハビリテーション科","麻酔科"],"hours":[{"d":["内科"],"t":[["月火水金","8:30-12:30／14:00-17:00"]],"u":[["月火水金","7:30-12:00／12:00-17:00"]]},{"d":["整形外科","リハビリテーション科"],"t":[["月火水木金","8:30-12:30／14:00-17:30"],["土","8:30-12:30"]],"u":[["月火水木金","7:30-12:00／12:00-17:00"],["土","7:30-12:00"]]},{"d":["リウマチ科"],"t":[["月火水木金","8:30-12:30／14:00-17:30"],["土","8:30-12:30"]],"u":[["月火水木金","7:30-12:00／14:00-17:00"],["土","7:30-12:00"]]}],"closed":"毎週日曜、祝日","closedNote":"8月14日 8月15日 12月30日 12月31日 1月1日 1月2日 1月3日","tel":"0984-22-3131"},{"id":"4511450500610","kind":"病院","n":"池井病院","n_full":"医療法人養気会池井病院","k":"イリョウホウジンヨウキカイイケイビョウイン","city":"小林市","a":"宮崎県小林市真方87番地","lat":31.996826,"lng":130.97814,"url":"http://www.yokikai.or.jp","deps":["内科","血液内科","糖尿病内科","消化器内科","外科","整形外科","泌尿器科","リハビリテーション科","放射線科","麻酔科"],"hours":[{"d":["内科","放射線科"],"t":[["月火水木金","8:30-12:30／14:00-17:00"],["土","8:30-12:30"]],"u":[["月火水木金","8:00-11:30／13:45-16:30"],["土","8:00-11:30"]]},{"d":["血液内科"],"t":[["火水金","8:30-12:30／14:00-17:00"],["木土","8:30-12:30"]],"u":[["火水金","8:00-11:30／13:45-16:30"],["木土","8:00-11:30"]]},{"d":["糖尿病内科"],"t":[["月火木金","8:30-12:30／14:00-17:00"],["水土","8:30-12:30"]],"u":[["月火木金","8:00-11:30／13:45-16:30"],["水土","8:00-11:30"]]},{"d":["消化器内科"],"t":[["水木金","8:30-12:30／14:00-17:00"]],"u":[["水木金","8:00-11:30／13:45-16:30"]]},{"d":["外科","麻酔科"],"t":[["月火水金","8:30-12:30／14:00-17:00"]],"u":[["月火水金","8:00-11:30／13:45-16:30"]]},{"d":["整形外科"],"t":[["月火","8:30-12:00／14:00-17:00"],["水","8:30-12:00／15:00-17:00"],["木金","8:30-12:00"]],"u":[["月火水","8:00-11:30／13:45-16:30"],["木金","8:00-11:30"]]},{"d":["泌尿器科"],"t":[["月水土","8:30-12:30"],["火木金","8:30-12:30／14:00-17:00"]],"u":[["月水土","8:00-11:30"],["火木金","8:00-11:30／13:45-16:00"]]},{"d":["リハビリテーション科"],"t":[["月火水木金","8:30-12:30／14:00-17:00"],["土","8:30-12:30"]],"u":[["月火水木金","8:00-11:30／13:45-16:00"],["土","8:00-11:30"]]}],"closed":"毎週日曜、祝日","closedNote":"12月30日12月31日 1月1日 1月2日 1月3日 8月13日8月14日 8月15日","tel":"0984-23-4151"},{"id":"4511450500580","kind":"病院","n":"小林市立病院","k":"コバヤシシリツビョウイン","city":"小林市","a":"宮崎県小林市細野2235番地3","lat":31.989827,"lng":130.985978,"url":"https://kobayashi-city-hp.jp/","deps":["内科","糖尿病・内分泌内科","循環器内科","神経内科","呼吸器外科","心臓血管外科","消化器外科","腫瘍外科","整形外科","小児科","産婦人科","泌尿器科","リハビリテーション科","放射線科","病理診断科","救急科","麻酔科"],"hours":[{"d":["糖尿病・内分泌内科"],"t":[["水","9:00-12:00／13:00-16:00"]],"u":[["水","8:00-11:30／12:30-15:30"]]},{"d":["循環器内科"],"t":[["月金","9:00-12:00／13:00-17:00"]],"u":[["月金","8:00-11:30／12:30-16:30"]]},{"d":["神経内科"],"t":[["木","8:30-12:00／13:00-16:00"]],"u":[["木","8:00-11:30／12:30-15:30"]]},{"d":["呼吸器外科"],"t":[["金","8:30-12:00／13:00-16:00"]],"u":[["金","8:00-11:30／12:30-15:30"]]},{"d":["心臓血管外科"],"t":[["月","9:00-12:00／13:00-16:00"]],"u":[["月","8:00-11:30／12:30-15:30"]]},{"d":["消化器外科","腫瘍外科"],"t":[["火水木金","8:30-12:00"]],"u":[["火水木金","8:00-11:30"]]},{"d":["整形外科"],"t":[["月水木金","8:30-12:00"]],"u":[["月水木金","8:00-11:30"]]},{"d":["小児科"],"t":[["月水","8:30-12:00／13:00-17:00／17:00-21:30"],["火木","10:00-12:00／13:00-17:00"],["金","9:00-12:00／13:00-16:00"]],"u":[["月水","8:00-11:30／12:30-16:30／16:30-21:00"],["火木","9:30-11:30／12:30-16:30"],["金","9:00-11:30／12:30-15:30"]]},{"d":["産婦人科"],"t":[["金","9:00-12:00／13:00-17:00"]],"u":[["金","8:00-12:00／13:00-16:30"]]},{"d":["泌尿器科"],"t":[["月火水金","9:00-12:00"]],"u":[["月火水金","8:00-11:30"]]},{"d":["救急科"],"t":[["月火水木金","9:00-12:00／12:00-17:00"]],"u":[["月火水木金","8:00-12:00／12:00-16:00"]]}],"closed":"毎週土・日曜、祝日","closedNote":"12月29日 12月30日 12月31日 1月1日 1月2日 1月3日","tel":"0984-23-4711"},{"id":"4511450500320","kind":"病院","n":"小林保養院","k":"コバヤシホヨウイン","city":"小林市","a":"宮崎県小林市堤2939番地","lat":31.985744,"lng":130.989431,"url":"http://kobayashihoyoin.or.jp","deps":["内科","精神科","神経科"],"hours":[{"d":["内科"],"t":[["月火水木金","8:30-11:30／13:30-16:00"]],"u":[["月火水木金","8:00-11:30／13:30-16:00"]]},{"d":["精神科"],"t":[["月火水木金","8:30-11:30／13:30-16:00"]]},{"d":["神経科"],"t":[["月火水木金","8:30-11:30／13:30-16:00"]]}],"closed":"毎週土・日曜、祝日","closedNote":"12月31日 1月1日 1月2日 1月3日 8月13日 8月14日 8月15日","tel":"0984-22-2836"},{"id":"4522450505700","kind":"診療所","n":"柊山医院","n_full":"医療法人 柊山医院","k":"イリョウホウジン フキヤマイイン","city":"小林市","a":"宮崎県小林市真方118番地","lat":31.998325,"lng":130.975007,"url":"http://fukiyama.com/","deps":["眼科","耳鼻いんこう科","頭頸部・耳鼻いんこう科","アレルギー科"],"hours":[{"d":[],"t":[["月火木金","8:00-12:00／14:00-17:00"],["水土","8:00-12:00"]]}],"closed":"毎週日曜、祝日","closedNote":"4/28,4/29,4/30,5/1,5/2,5/3,5/4,5/5,5/6,8/12,8/13,8/14,8/15,\n12/29,12/30,12/31,1/1,1/2,1/3","tel":"0984-22-2503"},{"id":"4522450513590","kind":"診療所","n":"よしむら循環器内科クリニック","n_full":"医療法人 雄信会 よしむら循環器内科クリニック","k":"イリョウホウジン ユウシンカイ ヨシムラジュンカンキナイカクリニック ヨシムラジュンカンキナイカクリニック","city":"小林市","a":"宮崎県小林市細野1606-1","lat":31.911095,"lng":131.423893,"url":"http://yoshimura-junkanki.com/","deps":["内科","循環器内科","放射線科"],"hours":[{"d":[],"t":[["月火水金","8:30-12:30／14:00-17:30"],["木土","8:30-12:30"]],"u":[["月火水金","8:30-12:00／14:00-17:00"],["木土","8:30-12:00"]]}],"closed":"毎週日曜、祝日","tel":"0984-27-3339"},{"id":"4522450502640","kind":"診療所","n":"和田クリニック","n_full":"医療法人 連理会 和田クリニック","k":"イリョウホウジン レンリカイ ワダクリニック ワダクリニック","city":"小林市","a":"宮崎県小林市堤3727番地1","lat":31.961868,"lng":131.0045,"url":"http://www.wada-clinic.or.jp/admin","deps":["内科","泌尿器科"],"hours":[{"d":["内科"],"t":[["月火水金","8:30-12:00／14:00-17:00"],["木土","8:30-12:00"]],"u":[["月火水金","8:00-11:30／14:00-16:30"],["木土","8:00-11:30"]]},{"d":["泌尿器科"],"t":[["月火水金","8:30-12:00／14:00-17:00"],["木土","8:30-12:00"]],"u":[["月火水金","8:00-11:30／14:00-17:00"],["木土","8:00-11:30"]]}],"closed":"毎週日曜、祝日","closedNote":"12月29日 12月30日 12月31日 1月1日 1月2日 1月3日 8月13日 8月14日 8月15日","tel":"0984-23-5653"},{"id":"4522450512580","kind":"診療所","n":"くすもと内科クリニック","n_full":"医療法人愛生会くすもと内科クリニック","k":"イリョウホウジンアイセイカイクスモトナイカクリニック クスモトナイカクリニック","city":"小林市","a":"宮崎県小林市堤3516-3","lat":31.971356,"lng":131.001134,"deps":["内科","呼吸器内科","リウマチ科"],"hours":[{"d":[],"t":[["月火水木金","9:00-12:30／13:30-17:30"],["土","9:00-12:30"]]}],"closed":"毎週日曜、第2土曜、祝日","closedNote":"8月13日 8月14日 8月15日 12月30日 12月31日 1月1日 1月2日 1月3日","tel":"0984-23-1115"},{"id":"4522450515190","kind":"診療所","n":"槇内視鏡内科医院","n_full":"医療法人健風会 槇内視鏡内科医院","k":"イリョウホウジンケンプカイマキナイシキョウナイカイイン マキナイシキョウナイカイイン","city":"小林市","a":"宮崎県小林市真方242番地","lat":31.997412,"lng":130.979975,"deps":["糖尿病内科","呼吸器内科","消化器内科","内視鏡内科"],"hours":[{"d":[],"t":[["月火水木金","8:30-12:00／14:00-17:00"],["土","8:30-12:00"]],"u":[["月火水木金","8:00-11:45／14:00-16:45"],["土","8:00-11:45"]]}],"closed":"毎週日曜、第3土曜、祝日","closedNote":"8月14日 8月15日 12月30日 12月31日 1月1日 1月2日 1月3日\n第3土曜日","tel":"0984-22-2819"},{"id":"4522450502510","kind":"診療所","n":"上田内科","n_full":"医療法人尚生会 上田内科","k":"イリョウホウジンショウセイカイ ウエダナイカ","city":"小林市","a":"宮崎県小林市大字細野1877番地5","lat":31.994326,"lng":130.975496,"deps":["内科","循環器内科"],"hours":[{"d":[],"t":[["月火木金","8:30-12:00／15:00-17:00"],["水土","8:30-12:00"]],"u":[["月火木金","8:00-11:00／13:00-17:00"],["水土","8:00-11:00"]]}],"closed":"毎週日曜、祝日","closedNote":"1月1日 1月2日 1月3日 8月14日 8月15日 12月30日 12月31日\n毎週水曜日の午後・土曜日の午後は休診です","tel":"0984-23-3377"},{"id":"4522450509030","kind":"診療所","n":"宮崎医院","n_full":"医療法人慈裕会 宮崎医院","k":"イリョウホウジンジユウカイ ミヤザキイイン","city":"小林市","a":"宮崎県小林市細野1619番地","lat":31.994556,"lng":130.972585,"deps":["内科","消化器内科","皮膚科"],"hours":[{"d":["内科","消化器内科"],"t":[["月水金","8:30-12:30／14:00-17:00"]],"u":[["月水金","8:00-12:00／14:00-16:30"]]},{"d":["皮膚科"],"t":[["火木土","8:30-12:30"]],"u":[["火木土","8:00-12:00"]]}],"closed":"毎週日曜、第3土曜、祝日","tel":"0984-22-2841"},{"id":"4522450509320","kind":"診療所","n":"立山整形外科医院","n_full":"医療法人誠洋会 立山整形外科医院","k":"イリョウホウジンセイヨウカイ タテヤマセイケイゲカイイン","city":"小林市","a":"宮崎県小林市駅南281番地","lat":31.964195,"lng":130.95869,"deps":["整形外科","リウマチ科","リハビリテーション科"],"hours":[{"d":["整形外科"],"t":[["月火水金","8:30-12:30／13:30-17:30"],["木土","8:30-12:30"]],"u":[["月火水木金","8:00-12:00／13:30-17:30"],["土","8:00-12:00"]]},{"d":["リウマチ科","リハビリテーション科"],"t":[["月火水金","8:30-12:30／13:30-17:30"],["木土","8:30-12:30"]],"u":[["月火水金","8:00-12:00／13:30-17:30"],["木土","8:00-12:00"]]}],"closed":"毎週日曜、祝日","closedNote":"12月31日 1月1日 1月2日 1月3日","tel":"0984-22-1717"},{"id":"4522450511730","kind":"診療所","n":"小林泌尿器科クリニック","n_full":"医療法人聖和会小林泌尿器科クリニック","k":"イリョウホウジンセイワカイコバヤシヒニョウキカクリニック コバヤシヒニョウキカクリニック","city":"小林市","a":"宮崎県小林市駅南301番地","lat":31.989676,"lng":130.976885,"deps":["内科","感染症内科","泌尿器科"],"hours":[{"d":[],"t":[["月火水金","8:30-12:30／14:00-17:30"],["木","8:30-12:30"],["土","8:30-12:00"]],"u":[["月火水金","8:00-12:00／13:30-17:00"],["木","8:00-12:00"],["土","8:00-11:30"]]}],"closed":"毎週日曜、祝日","closedNote":"1月1日 1月2日 1月3日 12月30日 12月31日 8月14日 8月15日","tel":"0984-25-0505"},{"id":"4522450507300","kind":"診療所","n":"小林中央眼科","n_full":"医療法人和芳会 小林中央眼科","k":"イリョウホウジンワホウカイ コバヤシチュウオウガンカ","city":"小林市","a":"宮崎県小林市細野55ー1","lat":31.993951,"lng":130.982312,"deps":["眼科"],"hours":[{"d":[],"t":[["月火水木金","8:30-12:00／14:00-17:00"],["土","8:30-12:00"]],"u":[["月火水木金","8:30-11:00／13:30-16:30"],["土","8:30-11:00"]]}],"closed":"毎週日曜、祝日","closedNote":"8月13日 8月14日 8月15日 12月30日 12月31日 1月1日 1月2日 1月3日","tel":"0984-23-5300"},{"id":"4522450510980","kind":"診療所","n":"沖内科・小児科医院","k":"オキナイカショウニカイイン オキナイカ","city":"小林市","a":"宮崎県小林市細野59-8","lat":31.994649,"lng":130.98212,"deps":["内科","小児科"],"hours":[{"d":[],"t":[["月火木金","8:30-12:00／14:00-17:30"],["水","8:30-12:00／14:00-16:30"],["土","8:30-12:00"]],"u":[["月火木金","8:15-11:45／13:45-17:15"],["水","8:15-11:45／13:45-16:15"],["土","8:15-11:45"]]}],"closed":"毎週日曜、第4土曜、祝日","closedNote":"1月2日 1月3日 12月29日 12月30日 12月31日","tel":"0984-22-4043"},{"id":"4522450511860","kind":"診療所","n":"小林市立 須木診療所","k":"コバヤシシリツ スキシンリョウショ","city":"小林市","a":"宮崎県小林市須木下田1224番地","lat":32.072004,"lng":131.075072,"url":"http://www.all-souai.or.jp/","deps":["内科","外科","消化器外科"],"hours":[{"d":[],"t":[["月木","8:30-12:30／13:30-14:00／15:00-17:30"],["火","8:30-12:30"],["水金","8:30-12:30／13:30-17:30"]],"u":[["月木","8:30-12:00／13:30-13:45／15:00-17:00"],["火","8:30-12:00"],["水金","8:30-12:00／13:30-17:00"]]}],"closed":"毎週土・日曜、祝日","closedNote":"8月13日 8月14日 8月15日 12月31日 1月1日 1月2日 1月3日\n毎週火曜日 午後","tel":"0984-48-2025"},{"id":"4522450505250","kind":"診療所","n":"小林市立内山へき地診療所","k":"コバヤシシリツウチヤマヘキチシンリョウジョ","city":"小林市","a":"宮崎県小林市須木内山5203−1","lat":32.002931,"lng":131.115871,"url":"http://www.all-souai.or.jp/","deps":["内科","外科","消化器外科"],"hours":[{"d":[],"t":[["火","14:00-15:00"]],"u":[["火","13:00-15:00"]]}],"closed":"祝日","tel":"0984-44-3058"},{"id":"4522450509900","kind":"診療所","n":"すわクリニック","k":"スワクリニック","city":"小林市","a":"宮崎県小林市南西方8198ー1","lat":31.984659,"lng":130.906243,"deps":["内科","外科"],"hours":[{"d":[],"t":[["月火水木金","8:30-12:30／15:30-17:30"]]}],"closed":"毎週土・日曜、祝日","closedNote":"8月13日 8月14日 8月15日 12月29日 12月30日 12月31日 1月1日 1月2日 1月3日","tel":"0984-22-6489"},{"id":"4522450507850","kind":"診療所","n":"西小林診療所","k":"ニシコバヤシシンリョウショ","city":"小林市","a":"宮崎県小林市北西方1212","lat":32.011109,"lng":130.921318,"deps":["内科","放射線科"],"hours":[{"d":[],"t":[["月","15:00-18:00"],["火木金","9:00-12:30／15:00-18:00"],["水土","9:00-12:30"]],"u":[["月","15:00-17:45"],["火木金","8:30-12:15／15:00-17:45"],["水土","8:30-12:15"]]}],"closed":"毎週日曜、第1・5週の月〜土曜、祝日","closedNote":"毎月29日~翌月7日","tel":"0984-27-1034"},{"id":"4522450525870","kind":"診療所","n":"ひろた内科クリニック","k":"ヒロタナイカクリニック","city":"小林市","a":"宮崎県小林市堤2792番地24","lat":31.981891,"lng":130.993767,"deps":["内科","消化器内科","外科","肛門外科","リハビリテーション科"],"hours":[{"d":["内科","外科","肛門外科","リハビリテーション科"],"t":[["月火木金","8:30-12:30／14:00-18:00"],["水土","8:30-12:30"]],"u":[["月火木金","7:50-12:30／14:00-18:00"],["水土","7:50-12:30"]]},{"d":["消化器内科"],"t":[["月火水木金土","8:30-12:30／14:00-18:00"]],"u":[["月火水木金土","7:50-12:30／14:00-18:00"]]}],"closed":"毎週日曜、祝日","closedNote":"8月14日 8月15日 8月16日 12月29日 12月30日 12月31日 1月1日 1月2日 1月3日"},{"id":"4522450507140","kind":"診療所","n":"ほりファミリークリニック","k":"ホリファミリークリニック","city":"小林市","a":"宮崎県小林市細野436ー10","lat":31.995192,"lng":130.971129,"deps":["内科","呼吸器内科","循環器内科","消化器内科","外科","消化器外科","乳腺外科","リハビリテーション科"],"hours":[{"d":[],"t":[["月水木金","9:00-12:00／14:00-17:00"],["土","9:00-12:00"]],"u":[["月水木金","9:00-11:30／14:00-16:30"],["土","9:00-11:30"]]}],"closed":"毎週火・日曜、祝日","closedNote":"12月30日 12月31日 1月1日 1月2日 1月3日","tel":"0984-23-3988"},{"id":"4522450501920","kind":"診療所","n":"前田内科医院","k":"マエダナイカイイン","city":"小林市","a":"宮崎県小林市細野","lat":31.982947,"lng":130.975688,"deps":["内科","循環器内科","消化器内科","外科"],"hours":[{"d":[],"t":[["月火水金","8:00-12:00／14:00-17:30"],["木土","8:00-12:00"]],"u":[["月火水金","8:00-11:30／14:00-17:00"],["木土","8:00-11:30"]]}],"closed":"毎週日曜、祝日","closedNote":"8月13日~15日\n12月29日 午後~1月3日","tel":"0984-22-5802"},{"id":"4522450524020","kind":"診療所","n":"みまつこどもクリニック","k":"ミマツコドモクリニック","city":"小林市","a":"宮崎県小林市堤2322番地4","lat":31.973578,"lng":130.999907,"url":"https://mimatsu-k-cl.com/","deps":["小児科","アレルギー科"],"hours":[{"d":[],"t":[["月火水金","9:00-12:00／14:00-18:00"],["木土","9:00-12:30"]],"u":[["月火水金","9:00-11:30／14:00-17:30"],["木土","9:00-12:00"]]}],"closed":"毎週日曜、祝日","closedNote":"年末年始休み12/30~1/3、お盆休み8/13~15","tel":"0984-22-1234"},{"id":"4533450504960","kind":"歯科診療所","n":"阿部歯科医院","k":"アベシカイイン","city":"小林市","a":"宮崎県小林市細野2719-3","lat":31.980358,"lng":130.974385,"deps":["歯科"],"hours":[{"d":[],"t":[["月火木金土","9:00-12:00／14:30-18:30"],["水","9:00-12:00／14:30-17:00"]],"u":[["月火木金","8:45-11:30／14:30-18:00"],["水","8:45-11:30／14:30-16:30"],["土","8:45-11:30"]]}],"closed":"毎週日曜、祝日","closedNote":"8月13日 8月14日 8月15日 12月29日 12月30日 12月31日 1月1日 1月2日 1月3日","tel":"0984-23-1152"},{"id":"4533450506140","kind":"歯科診療所","n":"あしの歯科医院","n_full":"医療法人 堅真会 あしの歯科医院","k":"イリョウホウジン ケンシンカイ アシノシカイイン アシノシカイイン","city":"小林市","a":"宮崎県小林市野尻町東麓字小丸1147-4","lat":31.961151,"lng":131.097193,"url":"http://ashino-dc.com","deps":["歯科","矯正歯科","歯科口腔外科","小児歯科"],"hours":[{"d":[],"t":[["月火木金","9:00-12:30／14:00-18:00"],["土","9:00-12:30／14:00-17:00"]],"u":[["月火木金","8:45-12:30／14:00-18:00"],["土","8:45-12:30／14:00-17:00"]]}],"closed":"毎週水・日曜、祝日","closedNote":"8月13日 8月14日 8月15日 12月30日 12月31日 1月1日 1月2日 1月3日","tel":"0984-44-1263"},{"id":"4533450524610","kind":"歯科診療所","n":"小林デンタルケアクリニック","n_full":"医療法人社団マリナ会 小林デンタルケアクリニック","k":"イリョウホウジンシャダンマリナカイコバヤシデンタルケアクリニック","city":"小林市","a":"宮崎県小林市細野341番地1","lat":0.0,"lng":0.0,"deps":["歯科"],"hours":[{"d":[],"t":[["月火水木金","8:30-12:30／13:15-17:15"]]}],"closed":"毎週土・日曜、祝日","closedNote":"GW、お盆、年末年始","tel":"0984-48-5200"},{"id":"4533450501220","kind":"歯科診療所","n":"下村歯科医院","n_full":"医療法人悠心会 下村歯科医院","k":"イリョウホウジンユウシンカイ シモムラシカイイン","city":"小林市","a":"宮崎県小林市大字細野53番地1","lat":31.993532,"lng":130.981628,"url":"https://www.shimomura-sika.com/","deps":["歯科","矯正歯科","歯科口腔外科","小児歯科"],"hours":[{"d":[],"t":[["月火木","9:00-12:00／14:00-18:00"],["水土","9:00-12:00"],["金","9:00-12:00／15:00-18:30"]],"u":[["月火木","9:00-11:30／14:00-17:30"],["水土","9:00-11:30"],["金","9:00-11:30／15:00-18:00"]]}],"closed":"毎週日曜、祝日","tel":"0984-23-7118"},{"id":"453345052676","kind":"歯科診療所","n":"池井歯科医院","n_full":"医療法人 友仁会 池井歯科医院","k":"イリョウホウジンユウジンカイイケイシカイイン イケイシカイイン","city":"小林市","a":"宮崎県小林市細野179-8","lat":31.996177,"lng":130.977311,"url":"http://www.ikei-dc.com/","deps":["歯科"],"hours":[{"d":[],"t":[["月火木金","9:00-12:30／14:30-18:00"],["水","9:00-12:30"],["土","9:00-12:00"]],"u":[["月火木金","8:40-12:00／14:30-17:30"],["水土","8:40-12:00"]]}],"closed":"毎週日曜、祝日","closedNote":"12月29日 12月30日 12月31日 1月1日 1月2日 1月3日 8月13日 8月14日 8月15日","tel":"0984-23-5522"},{"id":"4533450503080","kind":"歯科診療所","n":"大坪歯科医院","k":"オオツボシカイイン","city":"小林市","a":"宮崎県小林市堤2961番地37","lat":31.987244,"lng":130.990606,"deps":["歯科"],"hours":[{"d":[],"t":[["月火水木金","9:00-12:00／14:30-19:00"],["土","9:00-12:00"]],"u":[["月火水木金","9:00-11:30／14:30-18:30"],["土","9:00-11:30"]]}],"closed":"毎週日曜、祝日","tel":"0984-23-4488"},{"id":"4533450506430","kind":"歯科診療所","n":"おりた歯科クリニック","k":"オリタシカクリニック","city":"小林市","a":"宮崎県小林市堤3135-9","lat":31.975629,"lng":130.999644,"deps":["歯科","小児歯科"],"hours":[{"d":[],"t":[["月火木金","8:30-18:00"],["水土","8:30-12:30"]]}],"closed":"毎週日曜、祝日","closedNote":"1月1日 1月2日 1月3日 8月13日 8月14日 8月15日 12月30日 12月31日","tel":"0984-23-8211"},{"id":"4533450504700","kind":"歯科診療所","n":"北原歯科医院","k":"キタハラシカイイン","city":"小林市","a":"宮崎県小林市細野1239-11","lat":31.995512,"lng":130.968366,"deps":["歯科"],"hours":[{"d":[],"t":[["月火木金土","9:00-12:00／14:00-18:00"],["水","9:00-12:00"]]}],"closed":"祝日","closedNote":"12月29日 12月30日 12月31日 1月1日 1月2日 1月3日 8月14日 8月15日","tel":"0984-22-8241"},{"id":"4533450503820","kind":"歯科診療所","n":"こうの歯科医院","k":"コウノシカイイン","city":"小林市","a":"宮崎県小林市細野1971ー1","lat":31.989268,"lng":130.978176,"deps":["歯科","小児歯科"],"hours":[{"d":[],"t":[["月火水木金","9:00-12:00／14:00-18:00"],["土","9:00-12:00"]],"u":[["月火水木金","9:00-11:30／14:00-17:30"],["土","9:00-11:30"]]}],"closed":"毎週日曜、祝日","closedNote":"12月31日 1月1日 1月2日 1月3日 8月13日 8月14日 8月15日 12月30日","tel":"0984-22-7888"},{"id":"4533450506850","kind":"歯科診療所","n":"小城歯科","n_full":"小城歯科医院","k":"コジョウシカイイン コジョウシカ","city":"小林市","a":"宮崎県小林市細野94","lat":31.993079,"lng":130.981139,"url":"http://www.kojo-dental.com/","deps":["歯科"],"hours":[{"d":[],"t":[["月火水木金","9:00-12:00／14:00-18:00"],["土","9:00-12:00"]],"u":[["月火水木金","9:00-11:20／14:00-17:20"],["土","9:00-11:20"]]}],"closed":"毎週日曜、第1木曜、祝日","closedNote":"1月1日 1月2日 1月3日 1月4日 8月13日 8月14日 8月15日 12月29日 12月30日 12月31日","tel":"0984-22-2820"},{"id":"4533450506270","kind":"歯科診療所","n":"須木歯科診療所","k":"スキシカシンリョウショ","city":"小林市","a":"宮崎県小林市須木中原1741−1","lat":32.112979,"lng":131.111635,"url":"http://nttbj.itp.ne.jp/0984482551/index.html","deps":["歯科"],"hours":[{"d":[],"t":[["月火木金","9:00-12:00／15:00-18:00"],["水土","9:00-12:00"]],"u":[["月火木金","9:00-11:00／15:00-16:00"],["水土","9:00-10:30"]]}],"closed":"毎週日曜、祝日","closedNote":"12月30日 12月31日 1月1日 1月2日 1月3日 8月13日 8月14日 8月15日","tel":"0984-48-2551"},{"id":"4533450504250","kind":"歯科診療所","n":"水流歯科医院","k":"ツルシカイイン","city":"小林市","a":"宮崎県小林市堤2992-7","lat":31.98388,"lng":130.99562,"deps":["歯科","歯科口腔外科"],"hours":[{"d":[],"t":[["月火水木金","9:00-12:30／14:00-18:30"],["土","9:00-13:00"]],"u":[["月火水木金","8:30-12:00／14:00-18:00"],["土","8:30-12:00"]]}],"closed":"毎週日曜、祝日","closedNote":"12月29日 12月30日 12月31日 1月1日 1月2日 1月3日","tel":"0984-23-2418"},{"id":"4533450507020","kind":"歯科診療所","n":"野尻中央歯科","k":"ノジリチュウオウシカ","city":"小林市","a":"宮崎県小林市野尻町東麓","lat":31.959991,"lng":131.09906,"deps":["歯科"],"hours":[{"d":[],"t":[["月火木金","8:45-12:45／14:30-18:30"],["水土","8:45-13:15"]]}],"closed":"毎週日曜、祝日","closedNote":"1月1日 1月2日 1月3日 8月13日 8月14日 8月15日 12月30日 12月31日","tel":"0984-44-1444"},{"id":"4533450506560","kind":"歯科診療所","n":"ヨコヤマデンタルオフィス","k":"ヨコヤマデンタルオフィス","city":"小林市","a":"宮崎県小林市堤2280-2","lat":31.971587,"lng":131.000379,"deps":["歯科","小児歯科"],"hours":[{"d":["歯科"],"t":[["月火木金","9:00-13:00／15:00-19:00"],["水","9:00-13:00"],["土","9:00-13:00／15:00-17:00"]],"u":[["月火木金","8:45-12:30／14:50-18:30"],["水","8:45-12:30"],["土","8:45-12:30／14:50-16:30"]]},{"d":["小児歯科"],"t":[["月火木金","9:00-13:00／15:00-19:00"],["水","9:00-13:00"],["土","9:00-13:00／15:00-17:00"]],"u":[["月火木金土","8:45-12:30／14:50-18:30"],["水","8:45-12:30"]]}],"closed":"毎週日曜、祝日","closedNote":"8月13日 8月14日 8月15日 12月31日 1月1日 1月2日 1月3日","tel":"0984-23-6480"},{"id":"4533450503110","kind":"歯科診療所","n":"吉田歯科医院","k":"ヨシダシカイイン","city":"小林市","a":"宮崎県小林市細野113-5","lat":31.992408,"lng":130.979637,"deps":["歯科"],"hours":[{"d":[],"t":[["月火水木金","9:00-12:30／14:00-17:00"],["土","9:00-12:30"]],"u":[["月火水木金","9:00-11:30／14:00-16:30"],["土","9:00-11:30"]]}],"closed":"毎週日曜、祝日","closedNote":"1月1日 1月2日 1月3日 8月13日 8月14日 8月15日 12月29日 12月30日 12月31日","tel":"0984-23-1050"},{"id":"4511450500900","kind":"病院","n":"えびの市立病院","k":"エビノシリツビョウイン","city":"えびの市","a":"宮崎県えびの市大字原田3223番地","lat":32.043893,"lng":130.864675,"url":"https://www.city.ebino.lg.jp/soshiki/shiritsubyoin/1/1/670.html","deps":["内科","外科","整形外科","精神科","リハビリテーション科","放射線科"],"hours":[{"d":["内科","外科","整形外科","リハビリテーション科","放射線科"],"t":[["月火水木金","8:30-12:00／14:30-17:15"]],"u":[["月火水木金","7:00-11:30／14:00-16:30"]]},{"d":["精神科"],"t":[["月火水木金","8:30-12:00／14:30-17:15"]],"u":[["月火水木金","7:00-12:00／14:00-16:30"]]}],"closed":"毎週土・日曜、祝日","closedNote":"12月29日 12月30日 12月31日 1月1日 1月2日 1月3日","tel":"0984-33-1023"},{"id":"4522450512290","kind":"診療所","n":"いしざわ循環器内科","k":"イシザワジュンカンキナイカ","city":"えびの市","a":"宮崎県えびの市大字原田2143ー1","lat":32.028139,"lng":130.874522,"deps":["内科","循環器内科","消化器内科","麻酔科"],"hours":[{"d":["内科"],"t":[["月","8:30-11:30／14:30-17:30／14:30-19:30"],["火水木金土","8:30-11:30／14:30-17:30"]],"u":[["月","8:00-11:30／14:00-17:30／14:00-19:00"],["火水木金土","8:00-11:30／14:00-17:30"]]},{"d":["循環器内科","消化器内科","麻酔科"],"t":[["月","8:30-12:00／14:30-18:00／14:30-19:30"],["火木金","8:30-12:00／14:30-18:00"],["水土","8:30-12:00"]],"u":[["月","8:00-11:30／14:00-17:30／14:00-19:00"],["火木金","8:00-11:30／14:00-17:30"],["水土","8:00-11:30"]]}],"closed":"毎週日曜、祝日","tel":"0984-33-1438"},{"id":"4522450509160","kind":"診療所","n":"井尻眼科医院","k":"イジリガンカイイン","city":"えびの市","a":"宮崎県えびの市向江261","lat":32.048682,"lng":130.772366,"deps":["眼科"],"hours":[{"d":[],"t":[["月金","8:45-13:00／14:30-17:30"],["水木","8:45-13:00／14:30-17:00"],["土","8:45-12:30"]],"u":[["月水木金","8:30-13:00／14:30-16:00"],["土","8:30-11:00"]]}],"closed":"毎週火・日曜、祝日","closedNote":"12月29日12月30日 12月31日 1月1日 1月2日 1月3日 8月13日 8月14日 8月15日","tel":"0984-37-3007"},{"id":"4522450509740","kind":"診療所","n":"丹医院","n_full":"医療法人社団公佑会 丹医院","k":"イリョウホウジンシャダンコウユウカイ タンイイン","city":"えびの市","a":"宮崎県えびの市大字大河平4327番地37号","lat":32.039695,"lng":130.912932,"url":"https://www.kyk.or.jp/","deps":["内科","外科","皮膚科"],"hours":[{"d":[],"t":[["火木金","9:00-12:00"]]}],"closed":"毎週月・水・土・日曜、祝日","closedNote":"8月13日 8月14日 8月15日 12月30日 12月31日 1月1日 1月2日 1月3日","tel":"0984-33-0107"},{"id":"4522450512030","kind":"診療所","n":"京町温泉クリニック","n_full":"医療法人社団さつき会 京町温泉クリニック","k":"イリョウホウジンシャダンサツキカイ キョウマチオンセンクリニック キョウマチオンセンクリニック","city":"えびの市","a":"宮崎県えびの市大字亀沢391ー1","lat":32.037726,"lng":130.752029,"deps":["内科","循環器内科","胃腸内科","腎臓内科","皮膚科","リハビリテーション科"],"hours":[{"d":[],"t":[["月火水金","8:30-12:30／14:00-17:30"],["木土","8:30-12:30"]]}],"closed":"毎週日曜、祝日","closedNote":"8月13日 8月14日 8月15日 12月30日 12月31日 1月1日 1月2日 1月3日","tel":"0984-37-2233"},{"id":"4522450522000","kind":"診療所","n":"京町共立クリニック","n_full":"医療法人芳徳会京町共立クリニック","k":"イリョウホウジンホウトクカイキョウマチキョウリツクリニック キョウマチキョウリツクリニック","city":"えびの市","a":"宮崎県えびの市大字向江508番地","lat":32.047645,"lng":130.770294,"deps":["内科","糖尿病内科","腎臓内科","リハビリテーション科","放射線科"],"hours":[{"d":["内科"],"t":[["月火水金","9:00-12:00／14:00-17:00"],["木土","9:00-12:00"]],"u":[["月火水金","8:00-11:30／14:00-17:00"],["木土","8:00-11:30"]]},{"d":["糖尿病内科","リハビリテーション科","放射線科"],"t":[["月火水金","9:00-12:00／14:00-17:00"],["木土","9:00-12:00"]],"u":[["月火水金","8:30-11:30／14:00-17:00"],["木土","8:30-11:30"]]},{"d":["腎臓内科"],"t":[["月火水金","9:00-12:00／14:00-17:00"],["木土","9:00-12:00"]],"u":[["月火水木金","8:30-11:30／14:00-17:00"],["土","8:30-11:30"]]}],"closed":"毎週日曜、祝日","closedNote":"8月14日 8月15日 12月30日 12月31日 1月1日 1月2日 1月3日","tel":"0984-37-1011"},{"id":"4522450508020","kind":"診療所","n":"えびの眼科こだま小児科医院","k":"エビノガンカコダマショウニカイイン","city":"えびの市","a":"宮崎県えびの市大明司1023","lat":32.050207,"lng":130.827933,"deps":["小児科","眼科"],"hours":[{"d":[],"t":[["月火水木金","8:30-12:00／14:00-17:30"],["土","8:30-12:30"]],"u":[["月火水木金","8:30-12:00／14:00-17:30"],["土","8:30-12:00"]]}],"closed":"毎週日曜、祝日","closedNote":"12月30日 12月31日 1月1日 1月2日 1月3日 8月12日 8月13日 8月14日 8月15日","tel":"0984-35-3003"},{"id":"4522450508860","kind":"診療所","n":"えびの整形外科医院","k":"エビノセイケイゲカイイン","city":"えびの市","a":"宮崎県えびの市大字小田1169ー1","lat":32.05263,"lng":130.819162,"deps":["整形外科","リウマチ科","リハビリテーション科"],"hours":[{"d":[],"t":[["月火木金","8:30-12:30／14:00-18:00"],["水土","8:30-12:30"]],"u":[["月火木金","7:30-12:00／12:30-17:30"],["水土","7:30-12:00"]]}],"closed":"毎週日曜、祝日","closedNote":"12月30日 12月31日 1月1日 1月2日 1月3日 8月13日 8月14日 8月15日"},{"id":"4522450509610","kind":"診療所","n":"えびのセントロクリニック","k":"エビノセントロクリニック","city":"えびの市","a":"宮崎県えびの市大字上江1007番地4","lat":32.030791,"lng":130.855524,"url":"https://ebinocentro-c.com/","deps":["内科","呼吸器内科","循環器内科","消化器内科","外科","リハビリテーション科"],"hours":[{"d":["内科"],"t":[["月火木金","8:30-12:30／14:00-17:30"],["水土","8:30-12:30"]],"u":[["月火木金","8:00-12:00／13:30-17:30"],["水土","8:00-12:00"]]},{"d":["呼吸器内科","循環器内科","消化器内科","外科","リハビリテーション科"],"t":[["月火水木金土","8:30-12:30／14:00-17:30"]],"u":[["月火水木金土","8:00-12:00／13:30-17:30"]]}],"closed":"毎週日曜、祝日","closedNote":"12月30日12月31日 1月1日 1月2日 1月3日 8月13日 8月14日 8月15日\n毎週水曜・土曜午後休診","tel":"0984-33-5777"},{"id":"4522450512160","kind":"診療所","n":"えびの第一クリニック","k":"エビノダイイチクリニック","city":"えびの市","a":"宮崎県えびの市大字原田2236番地","lat":32.033137,"lng":130.870444,"url":"http://care-net.biz/45/ebinodaiichi/","deps":["内科","循環器内科","皮膚科"],"hours":[{"d":["内科","循環器内科"],"t":[["月火水金土","8:30-12:30／13:30-17:30"]],"u":[["月火水金土","8:30-12:00／13:00-17:00"]]},{"d":["皮膚科"],"t":[["月火","8:30-12:30／13:30-17:30"],["水","8:30-12:30"]],"u":[["月火","8:30-12:00／13:00-17:00"],["水","8:30-12:00"]]}],"closed":"毎週木・日曜、祝日","closedNote":"8月13日 8月14日 8月15日 12月30日 12月31日 1月1日 1月2日 1月3日","tel":"0984-33-0148"},{"id":"4522450522130","kind":"診療所","n":"さんさんクリニック","k":"サンサンクリニック","city":"えびの市","a":"宮崎県えびの市大字永山1059ー7","lat":32.049857,"lng":130.807593,"url":"https://sansan-clinic.tkc.best-hp.jp/","deps":["内科","精神科","心療内科"],"hours":[{"d":["内科"],"t":[["火水木金","9:00-17:00"],["土","9:00-13:00"]]},{"d":["精神科","心療内科"],"t":[["火水金土","9:00-17:00"]]}],"closed":"毎週月・日曜、祝日","closedNote":"年末年始及びGW、お盆は休診","tel":"0984-27-3317"},{"id":"4522450510690","kind":"診療所","n":"杉原耳鼻咽喉科","k":"スギハラジビインコウカ","city":"えびの市","a":"宮崎県えびの市大字原田3236番地","lat":32.044424,"lng":130.86467,"deps":["気管食道外科","耳鼻いんこう科","アレルギー科"],"hours":[{"d":[],"t":[["月火木金","8:30-12:30／14:30-17:30"],["水","8:30-12:30"],["土","8:30-13:00"]]}],"closed":"毎週日曜、祝日","closedNote":"1月1日 1月2日 1月3日 8月13日 8月14日 8月15日 12月30日 12月31日","tel":"0984-21-3100"},{"id":"4522450512610","kind":"診療所","n":"のなか整形外科","k":"ノナカセイケイゲカ","city":"えびの市","a":"宮崎県えびの市原田3187","lat":32.042193,"lng":130.865405,"deps":["整形外科","リハビリテーション科"],"hours":[{"d":[],"t":[["月火木金","8:30-12:00／14:00-18:00"],["水土","8:30-12:00"]]}],"closed":"毎週日曜、祝日","closedNote":"8月13日 8月14日 8月15日 12月29日 12月30日 12月31日 1月1日 1月2日 1月3日","tel":"0984-33-2000"},{"id":"4522450509290","kind":"診療所","n":"前田医院","k":"マエダイイン","city":"えびの市","a":"宮崎県えびの市大字栗下218−1","lat":32.042681,"lng":130.81476,"deps":["内科","循環器内科","消化器内科","小児科"],"hours":[{"d":[],"t":[["月火水木金","8:30-12:30／13:30-17:30"],["土","8:30-12:30／13:30-16:00"]],"u":[["月火水木金","7:30-12:30／13:30-17:30"],["土","7:30-12:30／13:30-16:00"]]}],"closed":"毎週日曜、祝日","closedNote":"8月13日 8月14日 8月15日 12月30日12月31日 1月1日 1月2日 1月3日","tel":"0984-35-1151"},{"id":"4522450508990","kind":"診療所","n":"若葉クリニック","k":"ワカバクリニック","city":"えびの市","a":"宮崎県えびの市杉水流50−1","lat":32.04681,"lng":130.872288,"deps":["内科","循環器内科","消化器内科","眼科"],"hours":[{"d":["内科"],"t":[["月火木金","8:30-12:00／14:00-18:00"],["水土","8:30-12:00"]],"u":[["月火金","8:30-11:30／14:00-17:30"],["水土","8:30-11:30"],["木","8:30-11:30／14:00-15:00"]]},{"d":["循環器内科"],"t":[["月火金","8:30-12:30／14:00-18:00"],["水土","8:30-12:30"],["木","8:30-12:30／14:00-15:00"]],"u":[["月火金","8:30-11:30／14:00-17:30"],["水土","8:30-11:30"],["木","8:30-11:30／14:00-15:00"]]},{"d":["消化器内科"],"t":[["月火金","8:30-12:30／14:00-18:00"],["水土","8:30-12:30"],["木","8:30-12:30／14:00-15:00"]],"u":[["月","8:30-11:30／14:30-17:30"],["火","8:30-11:30／14:00-17:50"],["水土","8:30-11:30"],["木","8:30-11:30／14:00-15:00"],["金","8:30-11:30／14:00-17:30"]]},{"d":["眼科"],"t":[["月火","8:30-12:00／14:00-15:00"],["木","8:30-12:30"],["金土","8:30-12:00"]],"u":[["月火","8:30-11:00／14:00-15:00"],["木金土","8:30-11:00"]]}],"closed":"毎週日曜、第1・3・5土曜、祝日","closedNote":"12月29日 12月30日 12月31日 1月1日 1月2日 1月3日 8月13日 8月14日 8月15日 8月16日","tel":"0984-33-3838"},{"id":"4533450501480","kind":"歯科診療所","n":"石坂歯科医院","k":"イシザカシカイイン","city":"えびの市","a":"宮崎県えびの市大字栗下1374","lat":32.047363,"lng":130.811263,"deps":["歯科"],"hours":[{"d":[],"t":[["月火水金","8:30-12:00／14:00-18:00"],["木","8:30-12:00"],["土","8:30-12:30"]],"u":[["月火水金","8:00-11:30／14:00-17:30"],["木土","8:00-11:30"]]}],"closed":"毎週日曜、祝日","closedNote":"12月29日 12月30日 12月31日 1月1日 1月2日 1月3日 8月13日 8月14日 8月15日","tel":"0984-35-2700"},{"id":"4533450501930","kind":"歯科診療所","n":"市来歯科医院","k":"イチキシカイイン","city":"えびの市","a":"宮崎県えびの市原田2248","lat":32.032269,"lng":130.869578,"deps":["歯科"],"hours":[{"d":[],"t":[["水金","8:30-12:00／14:00-17:00"],["木","8:30-12:30／14:00-17:00"],["土","8:30-12:30"]],"u":[["月火水金","8:00-11:00／14:00-16:30"],["木土","8:00-11:00"]]}],"closed":"毎週月・火・日曜、祝日","closedNote":"8月13日 8月14日 8月15日 12月30日 12月31日 1月1日 1月2日 1月3日","tel":"0984-33-0051"},{"id":"4533450506690","kind":"歯科診療所","n":"わたなべ歯科医院","n_full":"医療法人啓愛会 わたなべ歯科医院","k":"イリョウホウジンケイアイカイ ワタナベシカイイン","city":"えびの市","a":"宮崎県えびの市大字小田596-8","lat":32.051616,"lng":130.816592,"deps":["歯科","歯科口腔外科","小児歯科"],"hours":[{"d":[],"t":[["月火木金","8:30-18:30"],["水","8:30-12:00"],["土","8:30-17:00"]],"u":[["月火木金","8:30-18:00"],["水","8:30-11:30"],["土","8:30-16:30"]]}],"closed":"毎週日曜、第1月曜、祝日","closedNote":"8月14日 8月15日 8月16日 12月29日 12月30日 12月31日 1月1日 1月2日 1月3日","tel":"0984-35-1050"},{"id":"4533450503370","kind":"歯科診療所","n":"西田歯科医院","n_full":"医療法人MEDICAL SCIENCE KNS 西田歯科医院","k":"イリョウホウジンメディカルサイエンスケイエヌエス ニシダシカイイン ニシダシカイイン","city":"えびの市","a":"宮崎県えびの市大字小田38番地1","lat":32.045286,"lng":130.815926,"deps":["歯科","歯科口腔外科","小児歯科"],"hours":[{"d":[],"t":[["月火水木金","9:00-13:00／15:00-18:00"]]}],"closed":"毎週土・日曜、祝日","closedNote":"12月29日 12月30日 12月31日 1月1日 1月2日 1月3日 8月13日 8月14日 8月15日","tel":"0984-35-2638"},{"id":"4533450506010","kind":"歯科診療所","n":"田中歯科医院","k":"タナカシカイイン","city":"えびの市","a":"宮崎県えびの市大字原田3460-01","lat":32.049265,"lng":130.867508,"deps":["歯科","小児歯科"],"hours":[{"d":["歯科"],"t":[["月火","9:00-11:45／14:30-17:45"],["木金","9:00-11:45／14:30-17:15"],["土","9:00-11:45"]]},{"d":["小児歯科"],"t":[["月火木金","9:00-11:45／14:30-17:45"],["水土","9:00-11:45"]]}],"closed":"毎週水・日曜、祝日","closedNote":"8月13日 8月14日 8月15日 12月30日 12月31日 1月1日 1月2日 1月3日","tel":"0984-33-0262"},{"id":"4530930215","kind":"歯科診療所","n":"はまだ歯科医院","k":"ハマダシカイイン","city":"えびの市","a":"宮崎県えびの市原田3216-18","lat":0.0,"lng":0.0,"deps":["歯科"],"hours":[{"d":[],"t":[["月火水金","9:00-13:00／15:00-18:30"],["木土","9:00-13:00"]],"u":[["月火水金","9:00-12:30／15:00-18:00"],["木土","9:00-12:30"]]}],"closed":"祝日","closedNote":"12月30日 12月31日 1月1日 1月2日 1月3日 8月13日 8月14日 8月15日","tel":"0984-33-5647"},{"id":"4533450506720","kind":"歯科診療所","n":"ひだか歯科医院","k":"ヒダカシカイイン","city":"えびの市","a":"宮崎県えびの市向江494-1","lat":32.048316,"lng":130.770607,"deps":["歯科"],"hours":[{"d":[],"t":[["月火木金","9:00-13:00／14:30-18:30"],["水土","9:00-13:00"]]}],"closed":"毎週日曜、祝日","closedNote":"12月31日 1月1日 1月2日 1月3日 8月13日 8月14日 8月15日","tel":"0984-37-3000"},{"id":"4533450504380","kind":"歯科診療所","n":"松田歯科医院","k":"マツダシカイイン","city":"えびの市","a":"宮崎県えびの市大字向江852","lat":32.044912,"lng":130.764667,"deps":["歯科"],"hours":[{"d":[],"t":[["月火水金","9:00-12:00／14:30-17:00"],["木土","9:00-12:00"]],"u":[["月火水金","8:30-12:00／14:30-17:00"],["木","8:30-12:00"],["土","8:30-11:30"]]}],"closed":"毎週日曜、祝日","closedNote":"8月13日~15日 年末年始12月28日~1月3日","tel":"0984-37-0111"},{"id":"4511450501590","kind":"病院","n":"国民健康保険高原病院","k":"コクミンケンコウホケンタカハルビョウイン","city":"高原町","a":"宮崎県西諸県郡高原町大字西麓871番地","lat":31.928902,"lng":131.007248,"url":"https://takaharu-hp.com","deps":["内科","外科","リハビリテーション科"],"hours":[{"d":["内科"],"t":[["月火水木金","8:30-12:00／14:00-17:00"],["土","8:30-12:00"]],"u":[["月火水木金","8:00-11:30／13:30-16:00"],["土","8:00-11:30"]]},{"d":["外科"],"t":[["月火水木金","8:30-12:00／14:00-17:00"],["土","8:30-12:00"]],"u":[["月火水木金","8:00-11:30／13:30-16:00"],["土","8:00-12:00"]]},{"d":["リハビリテーション科"],"t":[["月火水木金","8:30-12:00／14:00-17:00"],["土","8:30-12:30"]],"u":[["月火水木金","8:00-11:30／13:30-16:00"],["土","8:00-11:30"]]}],"closed":"毎週日曜、祝日","closedNote":"12月29日 12月30日 12月31日 1月1日 1月2日 1月3日","tel":"0984-42-1022"},{"id":"4522450506710","kind":"診療所","n":"川井田医院","n_full":"医療法人豊寿会 川井田医院","k":"イリョウホウジンホウジュカイ カワイダイイン","city":"高原町","a":"宮崎県西諸県郡高原町大字西麓173番地3","lat":31.923408,"lng":131.000543,"url":"https://kawaidaclinic.com/","deps":["内科","消化器内科","外科","肛門外科","リハビリテーション科"],"hours":[{"d":["内科","外科","肛門外科","リハビリテーション科"],"t":[["月火木金","8:30-12:30／14:00-18:00"],["水土","8:30-12:30"]],"u":[["月火木金","8:00-12:30／13:00-18:00"],["水土","8:00-12:30"]]},{"d":["消化器内科"],"t":[["月火木金","8:30-12:30／14:00-18:00"],["水土","8:30-12:30"]],"u":[["月火水木金","8:30-12:30／14:00-18:00"],["土","8:30-12:30"]]}],"closed":"毎週日曜、祝日","closedNote":"8月15日 12月31日 1月2日 1月3日","tel":"0984-42-2000"},{"id":"4522450512320","kind":"診療所","n":"ふきやま霧島東麓クリニック","k":"フキヤマキリシマヒガシフモトクリニック","city":"高原町","a":"宮崎県西諸県郡高原町西麓","lat":31.929416,"lng":131.008065,"url":"http://fukiyama-cl.byoinnavi.jp/pc","deps":["内科","小児科","アレルギー科"],"hours":[{"d":[],"t":[["月火水木金","8:30-12:30／14:30-18:30"],["土","8:30-12:30"]],"u":[["月火水木金","8:30-11:30／14:30-17:30"],["土","8:30-11:30"]]}],"closed":"毎週日曜、祝日","closedNote":"8月13日、8月14日、8月15日、12月30日、12月31日、1月1日、1月2日、1月3日","tel":"0984-25-6010"},{"id":"4533450505000","kind":"歯科診療所","n":"高原あらたけ歯科クリニック","k":"タカハルアラタケシカクリニック","city":"高原町","a":"宮崎県西諸県郡高原町大字広原4955-7","lat":31.930257,"lng":130.99654,"deps":["歯科"],"hours":[{"d":[],"t":[["月火水金","9:00-12:00／15:00-19:00"],["木土","9:00-12:00"]],"u":[["月火水金","9:00-11:30／15:00-18:30"],["木土","9:00-11:30"]]}],"closed":"毎週日曜、祝日","closedNote":"12月29日 8月15日 12月30日 12月31日 1月1日 1月2日 1月3日 8月13日 8月14日","tel":"0984-42-1123"},{"id":"4533450503400","kind":"歯科診療所","n":"益山歯科医院","k":"マスヤマシカイイン","city":"高原町","a":"宮崎県西諸県郡高原町西麓845","lat":31.931546,"lng":131.00987,"deps":["歯科","小児歯科"],"hours":[{"d":[],"t":[["月火水木金","9:00-12:00／14:00-18:00"],["土","9:00-12:00"]],"u":[["月火水木金","8:30-12:00／14:00-18:00"],["土","8:30-12:00"]]}],"closed":"毎週日曜、祝日","closedNote":"12月30日 12月31日 1月1日 1月2日 1月3日","tel":"0984-42-4184"}]}/*IRYO_DATA_END*/;
+
+// 診療科ボタン：データ上の診療科名をまとめる
+const DEPTS = [
+  { id: 'all', name: 'すべて', m: [] },
+  { id: 'naika', name: '内科', m: ['内科'] },
+  { id: 'shokaki', name: '消化器内科', m: ['消化器内科', '胃腸内科', '内視鏡内科'] },
+  { id: 'junkanki', name: '循環器内科', m: ['循環器内科', '心臓血管内科'] },
+  { id: 'kokyuki', name: '呼吸器内科', m: ['呼吸器内科'] },
+  { id: 'tonyo', name: '糖尿病内科', m: ['糖尿病内科', '糖尿病・内分泌内科', '内分泌内科', '代謝内科'] },
+  { id: 'geka', name: '外科', m: ['外科', '消化器外科', '肛門外科', '大腸・肛門外科', '乳腺外科', '呼吸器外科', '心臓血管外科', '腫瘍外科'] },
+  { id: 'seikei', name: '整形外科', m: ['整形外科', 'リウマチ科', '脊椎脊髄外科'] },
+  { id: 'nou', name: '脳神経外科・神経内科', m: ['脳神経外科', '脳神経内科', '神経内科'] },
+  { id: 'reha', name: 'リハビリテーション科', m: ['リハビリテーション科'] },
+  { id: 'hifu', name: '皮膚科', m: ['皮膚科'] },
+  { id: 'ganka', name: '眼科', m: ['眼科'] },
+  { id: 'jibi', name: '耳鼻咽喉科', m: ['耳鼻いんこう科', '耳鼻咽喉科', '頭頸部・耳鼻いんこう科', '気管食道外科'] },
+  { id: 'shoni', name: '小児科', m: ['小児科'] },
+  { id: 'seishin', name: '精神科・心療内科', m: ['精神科', '心療内科', '神経科'] },
+  { id: 'hinyoki', name: '泌尿器科・腎臓内科', m: ['泌尿器科', '腎臓内科'] },
+  { id: 'fujin', name: '産婦人科・婦人科', m: ['産婦人科', '婦人科', '産科'] },
+  { id: 'shika', name: '歯科', m: ['歯科', '小児歯科', '歯科口腔外科', '矯正歯科'] },
+];
+const CITIES = ['すべて', '小林市', 'えびの市', '高原町'];
+const DAY_ORDER = '月火水木金土日祝';
+
+const items = DATA.items;
+const PAGE = window.matchMedia('(min-width: 960px)').matches ? 50 : 30;
+let state = { dep: 'all', city: 'すべて', q: '', shown: PAGE };
+
+function esc(v) {
+  return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+// ひらがな→カタカナ、全角英数→半角（フリガナでも探せるように）
+function norm(s) {
+  return String(s || '').normalize('NFKC').toLowerCase()
+    .replace(/[ぁ-ゖ]/g, c => String.fromCharCode(c.charCodeAt(0) + 0x60))
+    .replace(/[\s・]/g, '');
+}
+function mapUrl(i) {
+  const q = (i.lat && i.lng) ? `${i.lat},${i.lng}` : i.a;
+  return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
+}
+function depOf(id) { return DEPTS.find(d => d.id === id) || DEPTS[0]; }
+function inDep(i, d) { return d.id === 'all' || (i.deps || []).some(x => d.m.includes(x)); }
+function inCity(i, c) { return c === 'すべて' || i.city === c; }
+
+// 「月火水木金」→「月〜金」、「月水金」→「月・水・金」
+function fmtDays(s) {
+  const idx = [...s].map(c => DAY_ORDER.indexOf(c)).sort((a, b) => a - b);
+  const runs = [];
+  for (const n of idx) {
+    const last = runs[runs.length - 1];
+    if (last && n === last[1] + 1 && n < 7) last[1] = n; else runs.push([n, n]);
+  }
+  return runs.map(([a, b]) => b - a >= 2 ? DAY_ORDER[a] + '〜' + DAY_ORDER[b]
+    : b === a ? DAY_ORDER[a] : DAY_ORDER[a] + '・' + DAY_ORDER[b]).join('・');
+}
+function rows(list) {
+  return list.map(([d, t]) => `<div class="hrow"><span class="dy">${esc(fmtDays(d))}</span><span class="tm">${String(t).split('／').map(x => `<span class="nw">${esc(x)}</span>`).join('／<wbr>')}</span></div>`).join('');
+}
+function hoursBlock(h, showFor) {
+  return `<div class="hours">
+    ${showFor && h.d && h.d.length ? `<span class="hours-for">${esc(h.d.join('・'))}</span>` : ''}
+    ${rows(h.t || [])}
+    ${h.u && h.u.length ? `<div class="uketsuke">受付時間${rows(h.u)}</div>` : ''}
+  </div>`;
+}
+function hoursHtml(i) {
+  const hs = i.hours || [];
+  if (!hs.length) return '';
+  if (hs.length === 1) return hoursBlock(hs[0], false);
+  // 選んだ診療科の時間を先に出し、ほかは「ほかの診療科」にたたむ
+  const d = depOf(state.dep);
+  let first = d.id === 'all' ? -1 : hs.findIndex(h => h.d.some(x => d.m.includes(x)));
+  if (first < 0) first = hs.reduce((best, h, k) => h.d.length > hs[best].d.length ? k : best, 0);
+  const rest = hs.filter((_, k) => k !== first);
+  return hoursBlock(hs[first], true) +
+    `<details class="more-hours"><summary>ほかの診療科の時間（${rest.length}）</summary>${rest.map(h => hoursBlock(h, true)).join('')}</details>`;
+}
+
+function renderChips() {
+  const base = items.filter(i => inCity(i, state.city));
+  document.getElementById('deps').innerHTML = DEPTS.map(d => {
+    const n = base.filter(i => inDep(i, d)).length;
+    return `<button type="button" class="chip" data-dep="${d.id}" aria-pressed="${state.dep === d.id}"><span class="name">${d.name}</span><span class="n">${n}件</span></button>`;
+  }).join('');
+  const d = depOf(state.dep);
+  document.getElementById('cities').innerHTML = CITIES.map(c => {
+    const n = items.filter(i => inDep(i, d) && inCity(i, c)).length;
+    return `<button type="button" class="chip" data-city="${c}" aria-pressed="${state.city === c}"><span class="name">${c}</span><span class="n">${n}件</span></button>`;
+  }).join('');
+}
+
+function filtered() {
+  const d = depOf(state.dep);
+  const words = state.q.trim().split(/[\s　]+/).filter(Boolean).map(norm);
+  return items.filter(i => {
+    if (!inDep(i, d) || !inCity(i, state.city)) return false;
+    const hay = norm([i.n, i.n_full, i.k, i.a, (i.deps || []).join(' ')].join(' '));
+    return words.every(w => hay.includes(w));
+  });
+}
+
+function card(i) {
+  const hp = /^https?:\/\//.test(i.url || '');
+  const hours = hoursHtml(i);
+  const closed = [i.closed, i.closedNote].filter(Boolean);
+  return `
+  <article class="card">
+    <div class="tags"><span class="tag kind-${esc(i.kind)}">${esc(i.kind)}</span><span class="tag area">${esc(i.city)}</span></div>
+    <h3>${esc(i.n)}</h3>
+    ${i.n_full ? `<p class="corp">${esc(i.n_full)}</p>` : ''}
+    <dl class="meta">
+      <dt>住所</dt><dd>${esc(i.a)}</dd>
+      <dt>電話</dt><dd>${i.tel ? `<span class="tel-num">${esc(i.tel)}</span>`
+        : `<span class="tel-none">公開データに番号がありません。<a href="https://www.iryou.teikyouseido.mhlw.go.jp/" target="_blank" rel="noopener">医療情報ネット</a>でご確認ください</span>`}</dd>
+      ${i.deps && i.deps.length ? `<dt>診療科</dt><dd class="deps-line">${esc(i.deps.join('・'))}</dd>` : ''}
+      ${hours ? `<dt>診療時間</dt><dd>${hours}</dd>` : ''}
+      ${closed.length ? `<dt>休診日</dt><dd>${i.closed ? esc(i.closed) : ''}${i.closedNote ? `<div class="closed-note">${esc(i.closedNote)}</div>` : ''}</dd>` : ''}
+    </dl>
+    <div class="actions">
+      ${i.tel ? `<a class="btn primary" href="tel:${esc(i.tel.replace(/[^\d]/g, ''))}">電話する</a>
+      <button type="button" class="btn" data-copy="${esc(i.tel)}">番号をコピー</button>` : ''}
+      <a class="btn" href="${esc(mapUrl(i))}" target="_blank" rel="noopener">地図</a>
+      ${hp ? `<a class="btn" href="${esc(i.url)}" target="_blank" rel="noopener">HP</a>` : ''}
+    </div>
+  </article>`;
+}
+
+function render() {
+  renderChips();
+  const list = filtered();
+  const d = depOf(state.dep);
+  document.getElementById('result-title').textContent =
+    (state.city === 'すべて' ? '' : state.city + 'の') + (d.id === 'all' ? 'すべての医療機関' : d.name);
+  document.getElementById('count').textContent = list.length;
+  const box = document.getElementById('list');
+  box.innerHTML = list.length
+    ? list.slice(0, state.shown).map(card).join('')
+    : `<p class="empty">条件に合う医療機関が見つかりませんでした。<br>診療科や市町村を「すべて」にするか、別の言葉で探してみてください。</p>`;
+  const more = document.getElementById('more');
+  more.hidden = list.length <= state.shown;
+  more.textContent = `もっと見る（残り ${Math.max(0, list.length - state.shown)} 件）`;
+}
+
+document.getElementById('deps').addEventListener('click', e => {
+  const b = e.target.closest('[data-dep]'); if (!b) return;
+  state.dep = b.dataset.dep; state.shown = PAGE;
+  try { history.replaceState(null, '', state.dep === 'all' ? location.pathname : '#' + state.dep); } catch (_) {}
+  render();
+});
+document.getElementById('cities').addEventListener('click', e => {
+  const b = e.target.closest('[data-city]'); if (!b) return;
+  state.city = b.dataset.city; state.shown = PAGE; render();
+});
+document.getElementById('q').addEventListener('input', e => { state.q = e.target.value; state.shown = PAGE; render(); });
+document.getElementById('more').addEventListener('click', () => { state.shown += PAGE; render(); });
+
+// 電話番号のコピー（パソコンから固定電話でかける時用）
+document.getElementById('list').addEventListener('click', async e => {
+  const b = e.target.closest('[data-copy]'); if (!b) return;
+  const num = b.dataset.copy;
+  try {
+    await navigator.clipboard.writeText(num);
+    b.textContent = 'コピーしました';
+  } catch (_) {
+    const span = b.closest('.card').querySelector('.tel-num');
+    const r = document.createRange(); r.selectNodeContents(span);
+    const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+    b.textContent = '番号を選択しました';
+  }
+  b.classList.add('copied');
+  setTimeout(() => { b.textContent = '番号をコピー'; b.classList.remove('copied'); }, 2000);
+});
+
+document.getElementById('source').textContent = `出典：${DATA.source}（${DATA.asOf}）／小林市・えびの市・高原町 ${items.length} 件`;
+if (DATA.telSource) document.getElementById('tel-source').textContent = `電話番号：${DATA.telSource}`;
+const h = location.hash.slice(1);
+if (DEPTS.some(d => d.id === h)) state.dep = h;
+render();
+
+// ===== メニュー・共有 =====
+const SHARE_URL = location.protocol.startsWith('http') ? location.origin + location.pathname : 'https://start-reposi.vercel.app/iryo-search.html';
+const SHARE_TITLE = '西諸地区の医療機関検索';
+const SHARE_TEXT = '小林市・えびの市・高原町の病院・診療所・歯科を、診療科・市町村・名前で探せます。';
+
+function openDialog(id) {
+  document.querySelectorAll('dialog[open]').forEach(d => d.close());
+  const d = document.getElementById(id);
+  if (d && typeof d.showModal === 'function') d.showModal();
+  else location.hash = 'share';
+}
+document.addEventListener('click', async e => {
+  const opener = e.target.closest('[data-open]');
+  if (opener) { e.preventDefault(); openDialog(opener.dataset.open); return; }
+
+  const closer = e.target.closest('[data-close]');
+  if (closer) { const d = closer.closest('dialog'); if (d) d.close(); }
+
+  // ダイアログの外側（暗い部分）を押したら閉じる
+  if (e.target.tagName === 'DIALOG') e.target.close();
+
+  const shareBtn = e.target.closest('[data-share]');
+  if (shareBtn) {
+    if (navigator.share) {
+      try { await navigator.share({ title: SHARE_TITLE, text: SHARE_TEXT, url: SHARE_URL }); } catch (_) {}
+    } else {
+      window.open('https://social-plugins.line.me/lineit/share?url=' + encodeURIComponent(SHARE_URL), '_blank', 'noopener');
+    }
+    return;
+  }
+
+  const copyBtn = e.target.closest('[data-copy-url]');
+  if (copyBtn) {
+    const label = copyBtn.textContent;
+    try { await navigator.clipboard.writeText(SHARE_URL); copyBtn.textContent = 'コピーしました'; }
+    catch (_) { copyBtn.textContent = 'URLを長押しでコピーしてください'; }
+    setTimeout(() => { copyBtn.textContent = label; }, 2000);
+  }
+});
+</script>
+
+</body>
+</html>
