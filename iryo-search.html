@@ -577,12 +577,12 @@ function render() {
 document.getElementById('deps').addEventListener('click', e => {
   const b = e.target.closest('[data-dep]'); if (!b) return;
   state.dep = b.dataset.dep; state.shown = PAGE;
-  try { history.replaceState(null, '', state.dep === 'all' ? location.pathname : '#' + state.dep); } catch (_) {}
+  syncUrl();
   render();
 });
 document.getElementById('cities').addEventListener('click', e => {
   const b = e.target.closest('[data-city]'); if (!b) return;
-  state.city = b.dataset.city; state.shown = PAGE; render();
+  state.city = b.dataset.city; state.shown = PAGE; syncUrl(); render();
 });
 document.getElementById('q').addEventListener('input', e => { state.q = e.target.value; state.shown = PAGE; render(); });
 document.getElementById('more').addEventListener('click', () => { state.shown += PAGE; render(); });
@@ -606,12 +606,47 @@ document.getElementById('list').addEventListener('click', async e => {
 
 document.getElementById('source').textContent = `出典：${DATA.source}（${DATA.asOf}）／小林市・えびの市・高原町 ${items.length} 件`;
 if (DATA.telSource) document.getElementById('tel-source').textContent = `電話番号：${DATA.telSource}`;
-const h = location.hash.slice(1);
-if (DEPTS.some(d => d.id === h)) state.dep = h;
+// ===== URLのパラメータで最初から絞り込む =====
+// 例：iryo-search.html?dept=眼科&city=えびの市&q=駅前
+//   dept … ボタン名（眼科、泌尿器科・腎臓内科 など）、ボタンのID（ganka）、
+//          またはデータ上の診療科名（泌尿器科、耳鼻いんこう科 など）のどれでも可
+//   city … 小林市／えびの市／高原町（「市」「町」なしでも可）
+//   q    … 名前・住所のキーワード
+function findDep(v) {
+  const k = norm(v);
+  if (!k) return null;
+  return DEPTS.find(d => d.id === v || norm(d.name) === k)
+    || DEPTS.find(d => d.m.some(x => norm(x) === k))
+    || DEPTS.find(d => d.id !== 'all' && (norm(d.name).includes(k) || d.m.some(x => norm(x).includes(k))));
+}
+function findCity(v) {
+  const k = String(v || '').trim();
+  if (!k) return null;
+  return CITIES.find(c => c === k || c.replace(/[市町]$/, '') === k.replace(/[市町]$/, '')) || null;
+}
+// 絞り込みを変えたらURLにも反映（そのURLを共有・ブックマークできる）
+function syncUrl() {
+  const p = new URLSearchParams(location.search);
+  const d = depOf(state.dep);
+  d.id === 'all' ? p.delete('dept') : p.set('dept', d.name);
+  state.city === 'すべて' ? p.delete('city') : p.set('city', state.city);
+  const qs = p.toString();
+  try { history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '')); } catch (_) {}
+}
+(function applyParams() {
+  const p = new URLSearchParams(location.search);
+  const h = location.hash.slice(1);
+  const d = findDep(p.get('dept')) || (DEPTS.some(x => x.id === h) ? depOf(h) : null);
+  if (d) state.dep = d.id;
+  const c = findCity(p.get('city'));
+  if (c) state.city = c;
+  const q = p.get('q');
+  if (q) { state.q = q; document.getElementById('q').value = q; }
+})();
 render();
 
 // ===== メニュー・共有 =====
-const SHARE_URL = location.protocol.startsWith('http') ? location.origin + location.pathname : 'https://start-reposi.vercel.app/iryo-search.html';
+const SHARE_URL = location.protocol.startsWith('http') ? location.origin + location.pathname : 'https://support-navi-kobayashi.vercel.app/iryo-search.html';
 const SHARE_TITLE = '西諸地区の医療機関検索';
 const SHARE_TEXT = '小林市・えびの市・高原町の病院・診療所・歯科を、診療科・市町村・名前で探せます。';
 

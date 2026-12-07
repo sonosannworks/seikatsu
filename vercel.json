@@ -1,0 +1,11 @@
+{
+  "headers": [
+    {
+      "source": "/data/iryo.json",
+      "headers": [
+        { "key": "Access-Control-Allow-Origin", "value": "https://sonosann-webai.net" },
+        { "key": "Vary", "value": "Origin" }
+      ]
+    }
+  ]
+}
