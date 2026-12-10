@@ -259,9 +259,7 @@
         ];
 
         // 国の公表システムから取り込んだ小林市のデータ（data フォルダ）
-        const KAYOI_DATA_URL = 'data/kobayashi-kayoinoba.json';
         const KAIGO_DATA_URL = 'data/kobayashi-kaigo.json';
-        let kayoiServices = [];
 
         // 介護保険サービスの分類（利用者・家族にわかる言葉でまとめる）
         const formalGroups = [
@@ -302,34 +300,7 @@
             renderFormalGroups();
             if (location.hash === '#kaigo') switchMode('formal');
             if (location.hash === '#kayoi') switchMode('kayoi');
-            await Promise.all([loadKayoi(), loadData()]);
-        }
-
-        // 公表システムの「通いの場」（小林市分）を読み込む
-        async function loadKayoi() {
-            try {
-                const res = await fetch(KAYOI_DATA_URL, { cache: 'no-store' });
-                if (!res.ok) throw new Error('HTTPエラー: ' + res.status);
-                const data = await res.json();
-                kayoiServices = (data.items || []).map(item => ({
-                    type: '通いの場',
-                    color: 'bg-green-100 text-green-700',
-                    name: item.n,
-                    provider: item.a,
-                    providerIcon: 'fa-map-marker-alt',
-                    description: '介護予防や交流のための集いの場です。開催日・内容・参加方法はお電話でご確認ください。',
-                    phone: item.tel,
-                    tags: ['kayoi'],
-                    detailUrl: mapUrl(item),
-                    detailLabel: '地図を見る',
-                    note: `出典：介護サービス情報公表システム（${data.published || ''}公表）`,
-                    escape: true,
-                }));
-            } catch (error) {
-                console.error('通いの場データの取得に失敗しました:', error);
-            }
-            // スプレッドシート側の読み込みが終わっていれば再描画（まだなら loadData 側で描画される）
-            if (gasDone) filterServices(currentFilter);
+            await loadData();
         }
 
         // 表示モード（暮らしの支え／介護保険／通いの場）の切り替え
@@ -713,8 +684,8 @@
                 titleEl.textContent = `${catName}のサポート`;
             }
 
-            // 取得に失敗している場合はエラー表示のまま（通いの場は国のデータなので表示できる）
-            if (fetchFailed && categoryId !== 'kayoi') {
+            // 取得に失敗している場合はエラー表示のまま
+            if (fetchFailed) {
                 showFetchError();
                 return;
             }
