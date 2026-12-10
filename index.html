@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="robots" content="noindex, nofollow">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>地域のお困りごとサポート検索</title>
+    <title>地域のお困りごとサポート検索｜デモ版</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <script>
@@ -25,6 +25,7 @@
         .category-btn { transition: all 0.2s ease; }
         .category-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
         .category-btn.active { border-color: #f97316; background-color: #fff7ed; }
+        .demo-badge { display: inline-block; margin-left: 0.3em; padding: 0.15em 0.5em; font-size: 0.65em; font-weight: 700; line-height: 1.4; color: #c2410c; background-color: #ffedd5; border-radius: 9999px; white-space: nowrap; vertical-align: middle; }
     </style>
 </head>
 <body class="text-gray-800 pb-20">
@@ -32,7 +33,7 @@
     <!-- ヘッダー -->
     <header class="bg-white shadow-sm sticky top-0 z-50">
         <div class="max-w-md mx-auto px-4 py-3 flex justify-between items-center relative">
-            <h1 class="text-lg font-bold text-gray-800"><i class="fas fa-hands-helping text-primary mr-2"></i>サポートナビ小林市</h1>
+            <h1 class="text-lg font-bold text-gray-800"><i class="fas fa-hands-helping text-primary mr-2"></i>サポートナビ小林市<span class="demo-badge">（デモ版）</span></h1>
             <button id="menu-btn" type="button" onclick="toggleMenu()" aria-label="メニューを開く" aria-expanded="false" aria-controls="site-menu" class="w-11 h-11 -mr-2 flex items-center justify-center rounded-lg text-gray-500 hover:text-primary hover:bg-orange-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"><i class="fas fa-bars text-xl" aria-hidden="true"></i></button>
             <!-- ヘッダーのメニュー -->
             <nav id="site-menu" aria-label="サイトメニュー" class="hidden absolute right-4 top-full mt-1 w-72 max-w-[calc(100vw-2rem)] bg-white border border-gray-200 rounded-xl shadow-lg py-2 z-50">
