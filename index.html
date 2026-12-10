@@ -256,7 +256,6 @@
             { id: 'cleaning', name: '大掃除・便利屋', icon: 'fa-broom' },
             { id: 'chat', name: '見守り・話', icon: 'fa-comments' },
             { id: 'food', name: '配食・弁当', icon: 'fa-utensils' },
-            { id: 'kayoi', name: '通いの場・サロン', icon: 'fa-users' },
         ];
 
         // 国の公表システムから取り込んだ小林市のデータ（data フォルダ）
@@ -720,8 +719,8 @@
                 return;
             }
 
-            // データのフィルタリング（スプレッドシートのサービス＋公表システムの通いの場）
-            const allServices = services.concat(kayoiServices);
+            // データのフィルタリング（スプレッドシートのサービスのみ。通いの場はTOPの「通いの場」から見る）
+            const allServices = services;
             let filtered = allServices;
             if (categoryId !== 'all') {
                 filtered = allServices.filter(service => (service.tags || []).includes(categoryId));
