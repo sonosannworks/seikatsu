@@ -25,34 +25,14 @@
         .category-btn { transition: all 0.2s ease; }
         .category-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
         .category-btn.active { border-color: #f97316; background-color: #fff7ed; }
-        .demo-badge { display: inline-block; margin-left: 0.3em; padding: 0.15em 0.5em; font-size: 0.65em; font-weight: 700; line-height: 1.4; color: #c2410c; background-color: #ffedd5; border-radius: 9999px; white-space: nowrap; vertical-align: middle; }
     </style>
+    <link rel="stylesheet" href="site-header.css?v=20261212">
 </head>
 <body class="text-gray-800 pb-20">
 
-    <!-- ヘッダー -->
-    <header class="bg-white shadow-sm sticky top-0 z-50">
-        <div class="max-w-md mx-auto px-4 py-3 flex justify-between items-center relative">
-            <h1 class="text-lg font-bold text-gray-800"><i class="fas fa-hands-helping text-primary mr-2"></i>サポートナビ小林市<span class="demo-badge">（デモ版）</span></h1>
-            <button id="menu-btn" type="button" onclick="toggleMenu()" aria-label="メニューを開く" aria-expanded="false" aria-controls="site-menu" class="w-11 h-11 -mr-2 flex items-center justify-center rounded-lg text-gray-500 hover:text-primary hover:bg-orange-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"><i class="fas fa-bars text-xl" aria-hidden="true"></i></button>
-            <!-- ヘッダーのメニュー -->
-            <nav id="site-menu" aria-label="サイトメニュー" class="hidden absolute right-4 top-full mt-1 w-72 max-w-[calc(100vw-2rem)] bg-white border border-gray-200 rounded-xl shadow-lg py-2 z-50">
-                <button type="button" onclick="goTop()" class="w-full min-h-[44px] flex items-center px-4 text-sm font-bold text-gray-700 text-left hover:bg-orange-50 hover:text-primary focus:outline-none focus-visible:bg-orange-50 focus-visible:text-primary">
-                    <i class="fas fa-home w-5 mr-2 text-primary" aria-hidden="true"></i>トップに戻る
-                </button>
-                <a href="https://sonosann-webai.net/kobayashi-bot.html" target="_blank" rel="noopener" onclick="closeMenu()" class="w-full min-h-[44px] flex items-center px-4 text-sm font-bold text-gray-700 hover:bg-orange-50 hover:text-primary focus:outline-none focus-visible:bg-orange-50 focus-visible:text-primary">
-                    <i class="fas fa-comments w-5 mr-2 text-primary" aria-hidden="true"></i>介護・医療・福祉の案内ボット<span class="sr-only">（別のタブで開きます）</span>
-                </a>
-                <hr class="my-2 border-gray-200">
-                <a href="https://sonosann-webai.net/" target="_blank" rel="noopener" onclick="closeMenu()" class="w-full min-h-[44px] flex items-center px-4 text-xs text-gray-500 hover:bg-gray-50 hover:text-gray-700 focus:outline-none focus-visible:bg-gray-50 focus-visible:text-gray-700">
-                    <i class="fas fa-info-circle w-5 mr-2 text-gray-400" aria-hidden="true"></i>このサイトについて（運営：sonosann Web&amp;AIサポート）<span class="sr-only">（別のタブで開きます）</span>
-                </a>
-            </nav>
-        </div>
-        <div class="bg-orange-50 px-4 py-2 text-xs text-orange-800 border-b border-orange-100">
-            ケアマネジャー様・ご家族様向け：保険外サービス・介護保険サービスの検索ツール
-        </div>
-    </header>
+    <!-- ヘッダー（中身は site-header.js / 見た目は site-header.css で共通） -->
+    <header id="site-header" class="sn-header"></header>
+    <script src="site-header.js?v=20261212"></script>
 
     <main class="max-w-md mx-auto px-4 py-6">
         <!-- お知らせセクション -->
@@ -756,31 +736,8 @@
             });
         }
 
-        // ===== ヘッダーのメニュー =====
-        function setMenuOpen(open) {
-            document.getElementById('site-menu').classList.toggle('hidden', !open);
-            const btn = document.getElementById('menu-btn');
-            btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-            btn.setAttribute('aria-label', open ? 'メニューを閉じる' : 'メニューを開く');
-        }
-        function toggleMenu() {
-            setMenuOpen(document.getElementById('site-menu').classList.contains('hidden'));
-        }
-        function closeMenu() { setMenuOpen(false); }
-        document.addEventListener('click', e => {
-            const menu = document.getElementById('site-menu');
-            if (menu.classList.contains('hidden')) return;
-            if (!menu.contains(e.target) && !document.getElementById('menu-btn').contains(e.target)) closeMenu();
-        });
-        document.addEventListener('keydown', e => {
-            if (e.key !== 'Escape' || document.getElementById('site-menu').classList.contains('hidden')) return;
-            closeMenu();
-            document.getElementById('menu-btn').focus();
-        });
-
         // 「トップに戻る」：最初の画面（暮らしの支え・すべて・絞り込みなし）に戻して一番上へ
         function goTop() {
-            closeMenu();
             document.getElementById('formal-keyword').value = '';
             document.getElementById('kayoi-keyword').value = '';
             document.getElementById('kayoi-school').value = '';
@@ -798,6 +755,8 @@
             renderKayoiList();
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
+        // 共通ヘッダーの「トップに戻る」から呼ばれる
+        window.onSiteTop = goTop;
 
         // 画面読み込み時に初期化
         window.addEventListener('DOMContentLoaded', init);

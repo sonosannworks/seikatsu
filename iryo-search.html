@@ -10,6 +10,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<link rel="stylesheet" href="site-header.css?v=20261212">
 <style>
 /* レイアウト：スマホ1カラム。上に検索条件、下に事業所カード。昼間でも見やすい明るいライトモード固定、アクセントは爽やかなエメラルドグリーン */
 :root {
@@ -35,6 +37,7 @@
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body {
+  margin: 0;
   background: var(--bg); color: var(--ink);
   font-family: var(--font-body); font-size: 17px; line-height: 1.65;
 }
@@ -45,8 +48,7 @@ body {
   padding-block: 24px 48px;
   display: flex; flex-direction: column; gap: 24px;
 }
-header { display: flex; flex-direction: column; gap: 8px; }
-.eyebrow { font-size: 14px; letter-spacing: .08em; color: var(--accent-text); font-weight: 700; }
+#top { display: flex; flex-direction: column; gap: 8px; }
 .nb { display: inline-block; }
 h1 {
   font-family: var(--font-display); font-size: clamp(26px, 7.2vw, 36px); line-height: 1.3;
@@ -128,8 +130,6 @@ h1 {
 footer { font-size: 14px; color: var(--muted); display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--line); padding-top: 18px; }
 footer a { color: var(--accent-text); font-weight: 700; }
 footer .credit { padding-top: 8px; border-top: 1px dashed var(--line); }
-.maker { display: flex; flex-direction: column; gap: 8px; padding-top: 14px; border-top: 1px solid var(--line); }
-.maker-label { font-size: 13px; font-weight: 700; color: var(--muted); letter-spacing: .04em; }
 .town-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .town-link { padding: 12px 14px; }
 
@@ -203,42 +203,7 @@ footer .credit { padding-top: 8px; border-top: 1px dashed var(--line); }
 }
 @media (prefers-reduced-motion: no-preference) { .btn, .chip, .more { transition: background-color .15s, color .15s; } }
 
-/* 上部バー（メニュー・QR） */
-.topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.topbar .eyebrow { white-space: nowrap; }
-.topbar-actions { display: flex; gap: 6px; flex: none; }
-@media (max-width: 374px) { .topbar .eyebrow { white-space: normal; font-size: 12px; } .icon-btn { padding: 8px 9px; font-size: 13px; } }
-.icon-btn {
-  font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; white-space: nowrap;
-  display: inline-flex; align-items: center; gap: 4px;
-  min-height: 44px; padding: 8px 12px; border-radius: 999px;
-  border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); box-shadow: var(--shadow);
-}
-.icon-btn svg { width: 18px; height: 18px; fill: currentColor; flex: none; }
-.icon-btn.qr-btn { border-color: var(--accent-text); color: var(--accent-text); }
-.icon-btn:focus-visible, .sheet-link:focus-visible, .share-btn:focus-visible, .sheet-close:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-
-/* ダイアログ（メニュー・QR） */
-dialog.sheet {
-  border: none; padding: 0; border-radius: 20px; background: var(--surface); color: var(--ink);
-  width: min(440px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow: auto;
-  box-shadow: 0 10px 40px rgba(15, 23, 42, .25);
-}
-dialog.sheet::backdrop { background: rgba(15, 23, 42, .45); }
-.sheet-inner { padding: 22px 20px 24px; display: flex; flex-direction: column; gap: 16px; }
-.sheet-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-.sheet-head h2 { font-family: var(--font-display); font-size: 21px; margin: 0; }
-.sheet-close {
-  font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; min-height: 44px; padding: 6px 14px;
-  border-radius: 999px; border: 1.5px solid var(--line); background: var(--chip-bg); color: var(--ink);
-}
-.sheet-nav { display: flex; flex-direction: column; gap: 10px; }
-.sheet-link {
-  font: inherit; font-size: 17px; font-weight: 700; text-align: left; cursor: pointer; text-decoration: none;
-  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px; border-radius: 14px;
-  border: 1.5px solid var(--line); background: var(--surface); color: var(--ink);
-}
-.sheet-link small { font-size: 14px; font-weight: 400; color: var(--muted); }
+.share-btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 
 /* QRコード */
 .qr { display: block; width: 100%; height: auto; }
@@ -270,7 +235,6 @@ dialog.sheet::backdrop { background: rgba(15, 23, 42, .45); }
   .share-section .qr-box { width: 200px; margin: 0; }
   .share-actions.inline { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-@media print { .topbar-actions, dialog { display: none !important; } }
 <style>
 /* ===== 医療機関検索ページだけで使う部品 ===== */
 .chips.deps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -329,19 +293,12 @@ details.more-hours .hours { padding: 6px 0 4px; border-top: 1px dashed var(--lin
 </head>
 <body>
 
+<!-- ヘッダー（中身は site-header.js / 見た目は site-header.css で共通） -->
+<header id="site-header" class="sn-header" data-title-tag="p"></header>
+<script src="site-header.js?v=20261212"></script>
+
 <div class="wrap">
   <header id="top">
-    <div class="topbar">
-      <span class="eyebrow">宮崎県 西諸地区</span>
-      <div class="topbar-actions">
-        <a class="icon-btn" href="index.html">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 12h3v8h6v-6h2v6h6v-8h3L12 3Z"/></svg>トップ
-        </a>
-        <button type="button" class="icon-btn" data-open="menu-dialog" aria-haspopup="dialog">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v2H3V6Zm0 5h18v2H3v-2Zm0 5h18v2H3v-2Z"/></svg>メニュー
-        </button>
-      </div>
-    </div>
     <h1><span class="nb">西諸地区の</span><span class="nb">医療機関検索</span></h1>
     <p class="lead">小林市・えびの市・高原町の病院・診療所・歯科を、診療科や市町村、名前から探せます。</p>
   </header>
@@ -405,26 +362,6 @@ details.more-hours .hours { padding: 6px 0 4px; border-top: 1px dashed var(--lin
     <span class="credit">制作：<a href="https://sonosann-webai.net/" target="_blank" rel="noopener">sonosann Web&amp;AIサポート</a></span>
   </footer>
 </div>
-
-<dialog class="sheet" id="menu-dialog" aria-labelledby="menu-dialog-title">
-  <div class="sheet-inner">
-    <div class="sheet-head">
-      <h2 id="menu-dialog-title">メニュー</h2>
-      <button type="button" class="sheet-close" data-close>閉じる</button>
-    </div>
-    <nav class="sheet-nav" aria-label="ページ内メニュー">
-      <a class="sheet-link" href="#top" data-close>医療機関を探す<small>診療科・市町村・名前で検索</small></a>
-      <a class="sheet-link" href="https://net-yui.jp/zaitaku" target="_blank" rel="noopener">訪問診療・在宅医療を探す<small>まるごとにしもろ（外部サイト）</small></a>
-      <a class="sheet-link" href="#share" data-close>このページを紹介する<small>LINEで送る・URLコピー</small></a>
-      <a class="sheet-link" href="#about" data-close>このページについて<small>情報の出典と注意事項</small></a>
-      <a class="sheet-link" href="index.html">サポートナビのトップへ<small>暮らしの支え・介護・通いの場</small></a>
-    </nav>
-    <div class="maker">
-      <span class="maker-label">このページを作った人</span>
-      <a class="sheet-link" href="https://sonosann-webai.net/" target="_blank" rel="noopener">sonosann Web&amp;AIサポート<small>看護師・ケアマネ経験を活かした、介護事業所のHP制作・DX支援</small></a>
-    </div>
-  </div>
-</dialog>
 
 <script>
 // データは scripts/build_iryo.py が書き換えます（手で編集しないでください）
@@ -645,27 +582,12 @@ function syncUrl() {
 })();
 render();
 
-// ===== メニュー・共有 =====
+// ===== 共有 =====
 const SHARE_URL = location.protocol.startsWith('http') ? location.origin + location.pathname : 'https://support-navi-kobayashi.vercel.app/iryo-search.html';
 const SHARE_TITLE = '西諸地区の医療機関検索';
 const SHARE_TEXT = '小林市・えびの市・高原町の病院・診療所・歯科を、診療科・市町村・名前で探せます。';
 
-function openDialog(id) {
-  document.querySelectorAll('dialog[open]').forEach(d => d.close());
-  const d = document.getElementById(id);
-  if (d && typeof d.showModal === 'function') d.showModal();
-  else location.hash = 'share';
-}
 document.addEventListener('click', async e => {
-  const opener = e.target.closest('[data-open]');
-  if (opener) { e.preventDefault(); openDialog(opener.dataset.open); return; }
-
-  const closer = e.target.closest('[data-close]');
-  if (closer) { const d = closer.closest('dialog'); if (d) d.close(); }
-
-  // ダイアログの外側（暗い部分）を押したら閉じる
-  if (e.target.tagName === 'DIALOG') e.target.close();
-
   const shareBtn = e.target.closest('[data-share]');
   if (shareBtn) {
     if (navigator.share) {

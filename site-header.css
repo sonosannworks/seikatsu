@@ -1,0 +1,60 @@
+/* ===== サポートナビ共通ヘッダー =====
+   index.html・iryo-search.html などで共通。中身は site-header.js が組み立てます。
+   Tailwind を使わないページでも同じ見た目になるよう、必要な指定はすべてここに書いています。 */
+.sn-header {
+  position: sticky; top: 0; z-index: 50; display: block;
+  background: #ffffff; box-shadow: 0 1px 2px 0 rgba(0, 0, 0, .05);
+  font-family: 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif;
+  font-size: 16px; line-height: 1.5; color: #1f2937; text-align: left;
+}
+.sn-header *, .sn-header *::before, .sn-header *::after { box-sizing: border-box; }
+.sn-bar {
+  position: relative; max-width: 28rem; margin: 0 auto; padding: 12px 16px;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.sn-title { margin: 0; font-family: inherit; font-size: 18px; line-height: 28px; font-weight: 700; color: #1f2937; text-wrap: wrap; }
+.sn-title-icon { color: #f97316; margin-right: 8px; }
+.demo-badge { display: inline-block; margin-left: 0.3em; padding: 0.15em 0.5em; font-size: 0.65em; font-weight: 700; line-height: 1.4; color: #c2410c; background-color: #ffedd5; border-radius: 9999px; white-space: nowrap; vertical-align: middle; }
+
+/* メニューボタン（☰） */
+.sn-menu-btn {
+  width: 44px; height: 44px; margin: 0 -8px 0 0; padding: 0; flex: none;
+  display: flex; align-items: center; justify-content: center;
+  border: 0; border-radius: 8px; background: transparent; color: #6b7280;
+  font: inherit; cursor: pointer;
+}
+.sn-menu-btn i { font-size: 20px; line-height: 28px; }
+.sn-menu-btn:hover { color: #f97316; background: #fff7ed; }
+.sn-menu-btn:focus { outline: none; }
+.sn-menu-btn:focus-visible { box-shadow: 0 0 0 2px #f97316; }
+
+/* 開いたメニュー */
+.sn-menu {
+  position: absolute; right: 16px; top: 100%; margin-top: 4px; z-index: 50;
+  width: 18rem; max-width: calc(100vw - 2rem); padding: 8px 0;
+  background: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, .1), 0 4px 6px -4px rgba(0, 0, 0, .1);
+}
+.sn-menu[hidden] { display: none; }
+.sn-item {
+  width: 100%; min-height: 44px; display: flex; align-items: center; padding: 0 16px;
+  font-size: 14px; line-height: 20px; font-weight: 700; color: #374151; text-align: left; text-decoration: none;
+}
+.sn-item i { width: 20px; margin-right: 8px; color: #f97316; text-align: center; }
+.sn-item:hover, .sn-item:focus-visible { background: #fff7ed; color: #f97316; outline: none; }
+.sn-item.sn-sub { font-size: 12px; line-height: 16px; font-weight: 400; color: #6b7280; }
+.sn-item.sn-sub i { color: #9ca3af; }
+.sn-item.sn-sub:hover, .sn-item.sn-sub:focus-visible { background: #f9fafb; color: #374151; }
+.sn-sep { height: 0; margin: 8px 0; border: 0; border-top: 1px solid #e5e7eb; }
+.sn-header .sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0, 0, 0, 0); white-space: nowrap; border-width: 0;
+}
+
+/* ヘッダー下の帯 */
+.sn-note {
+  padding: 8px 16px; font-size: 12px; line-height: 16px; color: #9a3412;
+  background: #fff7ed; border-bottom: 1px solid #ffedd5;
+}
+
+@media print { .sn-menu-btn, .sn-menu { display: none !important; } .sn-header { position: static; } }
